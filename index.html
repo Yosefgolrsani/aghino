@@ -19,7 +19,7 @@ header{background:var(--navy);color:white;padding:18px 0 54px}.top{display:flex;
 <body>
 <header>
  <div class="wrap">
-  <div class="top"><div class="brand">آگهی<span>نو</span></div><nav class="nav"><a href="#categories">دسته‌بندی‌ها</a><a href="#domains">بازار دامنه</a><a href="#listings">آگهی‌ها</a><a href="#safety">راهنمای امنیت</a></nav><button class="btn btn-gold" onclick="alert('ثبت آگهی عمومی در مرحله بعد فعال می‌شود.')">＋ ثبت رایگان آگهی</button></div>
+  <div class="top"><div class="brand">آگهی<span>نو</span></div><nav class="nav"><a href="#categories">دسته‌بندی‌ها</a><a href="#domains">بازار دامنه</a><a href="#listings">آگهی‌ها</a><a href="#safety">راهنمای امنیت</a></nav><button class="btn btn-light" onclick="openAuth()">ورود / ثبت‌نام</button><button class="btn btn-gold" onclick="alert('ثبت آگهی عمومی در مرحله بعد فعال می‌شود.')">＋ ثبت رایگان آگهی</button></div>
   <section class="hero"><div class="eyebrow">بازار هوشمند ایران</div><h1>هر چیزی که می‌خواهی،<br>اینجا پیدایش می‌کنی.</h1><p>خرید، فروش و پیدا کردن خدمات در سراسر ایران؛ ساده، سریع و با تجربه‌ای بهتر.</p>
    <div class="searchbox"><input id="q" type="search" placeholder="مثلاً: آپارتمان، گوشی، خودرو، خدمات..."><select id="city"><option value="">همه شهرها</option><option>تهران</option><option>کرج</option><option>مشهد</option><option>اصفهان</option><option>شیراز</option><option>تبریز</option></select><button class="btn btn-gold" onclick="filterAds()">جست‌وجو</button></div>
   </section>
@@ -53,8 +53,12 @@ header{background:var(--navy);color:white;padding:18px 0 54px}.top{display:flex;
  <section class="cta"><div><h2>چیزی برای فروش داری؟</h2><p>به‌زودی می‌توانی رایگان آگهی‌ات را در آگهینو ثبت کنی.</p></div><button class="btn btn-gold" onclick="alert('فرم ثبت آگهی در مرحله بعد ساخته می‌شود.')">＋ ثبت آگهی رایگان</button></section>
  <p class="notice">توجه: آگهینو در مرحله ساخت نسخه اولیه است. آگهی‌های این صفحه صرفاً نمونه نمایشی هستند و امکان معامله یا پرداخت در این نسخه وجود ندارد.</p>
 </main>
+<div id="authModal" style="display:none;position:fixed;inset:0;background:#071827bb;z-index:1000;align-items:center;justify-content:center;padding:18px"><section style="background:#fff;color:#1c2935;width:min(100%,420px);border-radius:20px;padding:24px;box-shadow:0 20px 60px #0004"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:21px">ورود / ثبت‌نام</h2><button class="btn" style="background:#eef2f5" onclick="closeAuth()">✕</button></div><p style="color:#718096;font-size:13px;line-height:1.9">برای ساخت حساب کاربری آگهینو آماده‌ایم. اتصال امن حساب‌ها در مرحله بعد تکمیل می‌شود.</p><button class="btn btn-gold" style="width:100%" onclick="alert('سامانه ورود و ثبت‌نام هنوز به پایگاه داده متصل نشده است؛ این بخش را در مرحله بعد فعال می‌کنیم.')">ادامه</button></section></div>
 <footer><div class="wrap foot"><strong>آگهینو؛ بازار هوشمند ایران</strong><span>خرید بهتر، فروش آسان‌تر</span><span>© آگهینو</span></div></footer>
 <script>
+function openAuth(){document.getElementById('authModal').style.display='flex'}
+function closeAuth(){document.getElementById('authModal').style.display='none'}
+document.getElementById('authModal').addEventListener('click',function(e){if(e.target===this)closeAuth()});
 let selected='همه';
 function choose(cat){selected=cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.textContent.trim()===(cat==='موبایل'?'دیجیتال':cat)));filterAds()}
 function filterAds(){const q=document.getElementById('q').value.trim().toLowerCase(),city=document.getElementById('city').value;let shown=0;document.querySelectorAll('.listing').forEach(card=>{const okCat=selected==='همه'||card.dataset.cat===selected;const okCity=!city||card.dataset.city===city;const okText=!q||card.innerText.toLowerCase().includes(q);card.style.display=okCat&&okCity&&okText?'':'none';if(okCat&&okCity&&okText)shown++});document.getElementById('empty').style.display=shown?'none':'block'}
