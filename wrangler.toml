@@ -1,0 +1,13 @@
+name = "aghino"
+main = "src/index.js"
+compatibility_date = "2026-11-28"
+
+[assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aghino-db"
+database_id = "4e2fbfdd-9732-483a-8ead-a63be1e0cfed"
