@@ -75,4 +75,6 @@ function filterAds(){const q=document.getElementById('q').value.trim().toLowerCa
 function filterSims(){const q=document.getElementById('simQ').value.trim().toLowerCase(),op=document.getElementById('simType').value;let shown=0;document.querySelectorAll('#simCards .domain-card').forEach(card=>{const okQ=!q||card.dataset.sim.toLowerCase().includes(q)||card.dataset.operator.toLowerCase().includes(q);const okOp=!op||card.dataset.operator===op;card.style.display=okQ&&okOp?'':'none';if(okQ&&okOp)shown++});document.getElementById('simEmpty').style.display=shown?'none':'block'}
 function filterDomains(){const q=document.getElementById('domainQ').value.trim().toLowerCase(),ext=document.getElementById('domainExt').value;let shown=0;document.querySelectorAll('.domain-card').forEach(card=>{const name=card.dataset.domain.trim().toLowerCase();const okName=!q||name.includes(q);const okExt=!ext||card.dataset.ext===ext;card.style.display=okName&&okExt?'':'none';if(okName&&okExt)shown++});document.getElementById('domainEmpty').style.display=shown?'none':'block'}
 </script>
+
+<!-- Aghino deployment refresh: 2026-11-28 -->
 </body></html>
