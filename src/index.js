@@ -301,7 +301,7 @@ export default {
           return json({ ok: true, item, message: "domain_submitted_for_review" }, 201);
         }
 
-        if (url.pathname.startsWith('/api/news')) {
+        if (url.pathname === '/api/news' || url.pathname === '/api/admin/news') {
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS news_posts (id TEXT PRIMARY KEY, title TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, summary TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', author_email TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), published_at TEXT)").run();
           if (url.pathname === '/api/news' && request.method === 'GET') {
             const rows = await env.DB.prepare("SELECT id, title, slug, summary, body, published_at FROM news_posts WHERE status = 'published' ORDER BY published_at DESC LIMIT 30").all();
