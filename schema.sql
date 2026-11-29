@@ -1,7 +1,8 @@
 PRAGMA foreign_keys = ON;
 
--- Aghino D1 schema v1
--- Run once in the Cloudflare D1 console for database: aghino-db.
+-- Aghino D1 schema aligned with the existing preview database.
+-- Safe to run repeatedly: CREATE TABLE/INDEX IF NOT EXISTS only.
+-- This file documents the current database shape; it does not alter existing tables.
 
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
@@ -9,8 +10,8 @@ CREATE TABLE IF NOT EXISTS users (
   email TEXT UNIQUE,
   display_name TEXT NOT NULL,
   avatar_url TEXT,
-  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user','moderator','admin')),
-  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','suspended')),
+  role TEXT NOT NULL DEFAULT 'user',
+  status TEXT NOT NULL DEFAULT 'active',
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
@@ -22,11 +23,11 @@ CREATE TABLE IF NOT EXISTS listings (
   title TEXT NOT NULL,
   description TEXT NOT NULL,
   price INTEGER,
-  price_type TEXT NOT NULL DEFAULT 'fixed' CHECK (price_type IN ('fixed','negotiable','free','contact')),
+  price_type TEXT NOT NULL DEFAULT 'fixed',
   province TEXT,
   city TEXT,
   images_json TEXT NOT NULL DEFAULT '[]',
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','published','rejected','sold','archived')),
+  status TEXT NOT NULL DEFAULT 'pending',
   view_count INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
@@ -39,18 +40,19 @@ CREATE TABLE IF NOT EXISTS domain_listings (
   domain_name TEXT NOT NULL UNIQUE,
   extension TEXT NOT NULL,
   price INTEGER,
-  price_type TEXT NOT NULL DEFAULT 'negotiable' CHECK (price_type IN ('fixed','negotiable','contact')),
+  price_type TEXT NOT NULL DEFAULT 'negotiable',
   description TEXT,
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','published','rejected','sold','archived')),
+  status TEXT NOT NULL DEFAULT 'pending',
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
 CREATE TABLE IF NOT EXISTS favorites (
+  id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   listing_id TEXT NOT NULL REFERENCES listings(id) ON DELETE CASCADE,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  PRIMARY KEY (user_id, listing_id)
+  UNIQUE(user_id, listing_id)
 );
 
 CREATE TABLE IF NOT EXISTS reports (
@@ -60,10 +62,8 @@ CREATE TABLE IF NOT EXISTS reports (
   domain_listing_id TEXT REFERENCES domain_listings(id),
   reason TEXT NOT NULL,
   details TEXT,
-  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','reviewing','resolved','dismissed')),
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  CHECK ((listing_id IS NOT NULL AND domain_listing_id IS NULL) OR
-         (listing_id IS NULL AND domain_listing_id IS NOT NULL))
+  status TEXT NOT NULL DEFAULT 'pending',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
 CREATE TABLE IF NOT EXISTS conversations (
@@ -73,10 +73,7 @@ CREATE TABLE IF NOT EXISTS conversations (
   buyer_id TEXT NOT NULL REFERENCES users(id),
   seller_id TEXT NOT NULL REFERENCES users(id),
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  CHECK ((listing_id IS NOT NULL AND domain_listing_id IS NULL) OR
-         (listing_id IS NULL AND domain_listing_id IS NOT NULL)),
-  UNIQUE (listing_id, buyer_id),
-  UNIQUE (domain_listing_id, buyer_id)
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
 CREATE TABLE IF NOT EXISTS messages (
@@ -84,12 +81,12 @@ CREATE TABLE IF NOT EXISTS messages (
   conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
   sender_id TEXT NOT NULL REFERENCES users(id),
   body TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
-  read_at TEXT
+  read_at TEXT,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 
-CREATE INDEX IF NOT EXISTS idx_listings_status_created ON listings(status, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_listings_category_city ON listings(category, city, status);
-CREATE INDEX IF NOT EXISTS idx_domain_status_created ON domain_listings(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_listings_status_created ON listings(status, created_at);
+CREATE INDEX IF NOT EXISTS idx_listings_category_city ON listings(category, city);
+CREATE INDEX IF NOT EXISTS idx_domain_listings_status_created ON domain_listings(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_messages_conversation_created ON messages(conversation_id, created_at);
-CREATE INDEX IF NOT EXISTS idx_reports_status_created ON reports(status, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_reports_status_created ON reports(status, created_at);
