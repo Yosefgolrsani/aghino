@@ -19,6 +19,11 @@ SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm"
 [env.preview]
 name = "aghino-preview"
 
+[env.preview.assets]
+directory = "."
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
 [[env.preview.d1_databases]]
 binding = "DB"
 database_name = "aghino-preview-db"
