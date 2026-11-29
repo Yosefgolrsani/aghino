@@ -28,7 +28,7 @@ header{background:var(--navy);color:white;padding:18px 0 54px}.top{display:flex;
 <main class="wrap">
  <section id="categories"><div class="section-head"><div><h2>دسته‌بندی‌های آگهینو</h2><p>از هر چیزی که نیاز داری شروع کن</p></div></div>
   <div class="categories">
-   <button class="cat" onclick="choose('املاک')"><span class="emoji">🏠</span><b>املاک</b></button><button class="cat" onclick="choose('خودرو')"><span class="emoji">🚗</span><b>خودرو</b></button><button class="cat" onclick="choose('موبایل')"><span class="emoji">📱</span><b>موبایل و دیجیتال</b></button><button class="cat" onclick="choose('خانه')"><span class="emoji">🛋️</span><b>خانه و زندگی</b></button><button class="cat" onclick="choose('استخدام')"><span class="emoji">💼</span><b>استخدام</b></button><button class="cat" onclick="choose('خدمات')"><span class="emoji">🛠️</span><b>خدمات</b></button><button class="cat" onclick="choose('صنعت')"><span class="emoji">🏭</span><b>صنعت</b></button><button class="cat" onclick="choose('ورزش')"><span class="emoji">⚽</span><b>ورزش و سرگرمی</b></button>
+   <button class="cat" onclick="choose('املاک',true)"><span class="emoji">🏠</span><b>املاک</b></button><button class="cat" onclick="choose('خودرو',true)"><span class="emoji">🚗</span><b>خودرو</b></button><button class="cat" onclick="choose('موبایل',true)"><span class="emoji">📱</span><b>موبایل و دیجیتال</b></button><button class="cat" onclick="choose('خانه',true)"><span class="emoji">🛋️</span><b>خانه و زندگی</b></button><button class="cat" onclick="choose('استخدام',true)"><span class="emoji">💼</span><b>استخدام</b></button><button class="cat" onclick="choose('خدمات',true)"><span class="emoji">🛠️</span><b>خدمات</b></button><button class="cat" onclick="choose('صنعت',true)"><span class="emoji">🏭</span><b>صنعت</b></button><button class="cat" onclick="choose('ورزش',true)"><span class="emoji">⚽</span><b>ورزش و سرگرمی</b></button>
   </div>
  </section>
 
@@ -81,7 +81,7 @@ document.getElementById('authModal').addEventListener('click',function(e){if(e.t
 let selected='همه';
  let publicListings=[];
  const listingEmoji={'املاک':'🏠','خودرو':'🚗','موبایل':'📱','خانه':'🛋️','استخدام':'💼','خدمات':'🛠️','صنعت':'🏭','ورزش':'⚽'};
- function choose(cat){selected=cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.textContent.trim()===(cat==='موبایل'?'دیجیتال':cat)));filterAds()}
+ function choose(cat,scrollToListings=false){selected=cat;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.textContent.trim()===(cat==='موبایل'?'دیجیتال':cat)));filterAds();if(scrollToListings)document.getElementById('listings').scrollIntoView({behavior:'smooth',block:'start'})}
  function renderPublicListings(items){const box=document.getElementById('cards');box.replaceChildren();items.forEach(item=>{const card=document.createElement('article');card.className='listing';card.dataset.cat=item.category||'';card.dataset.city=item.city||'';
  const photo=document.createElement('div');photo.className='photo';photo.textContent=listingEmoji[item.category]||'📦';
  const body=document.createElement('div');body.className='listing-body';const title=document.createElement('h3');title.textContent=item.title||'آگهی بدون عنوان';
