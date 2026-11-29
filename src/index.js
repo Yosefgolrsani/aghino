@@ -220,6 +220,43 @@ export default {
           return json({ ok: true, item, message: "listing_submitted_for_review" }, 201);
         }
 
+        if (url.pathname.startsWith("/api/sim-listings") || url.pathname === "/api/me/sim-listings") {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS sim_listings (id TEXT PRIMARY KEY, seller_id TEXT NOT NULL REFERENCES users(id), phone_number TEXT NOT NULL UNIQUE, operator TEXT NOT NULL, sim_type TEXT NOT NULL, price INTEGER, price_type TEXT NOT NULL DEFAULT 'negotiable', description TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          if (url.pathname === "/api/sim-listings" && request.method === "GET") {
+            const rows = await env.DB.prepare("SELECT id, operator, sim_type, substr(phone_number, 1, 4) || '***' || substr(phone_number, -2) AS phone_masked, price, price_type, description, created_at FROM sim_listings WHERE status = 'published' ORDER BY created_at DESC LIMIT 60").all();
+            return json({ ok: true, items: rows.results || [] });
+          }
+          if (url.pathname === "/api/me/sim-listings" && request.method === "GET") {
+            const auth = await authenticatedProfile(request, env);
+            if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+            const rows = await env.DB.prepare("SELECT id, phone_number, operator, sim_type, price, price_type, description, status, created_at, updated_at FROM sim_listings WHERE seller_id = ? ORDER BY created_at DESC LIMIT 100").bind(auth.profile.id).all();
+            return json({ ok: true, items: rows.results || [] });
+          }
+          if (url.pathname === "/api/sim-listings" && request.method === "POST") {
+            const auth = await authenticatedProfile(request, env);
+            if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+            const parsed = await readJson(request);
+            if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+            const body = parsed.value;
+            const phone = cleanText(body.phone_number, 11);
+            const operator = cleanText(body.operator, 30);
+            const simType = cleanText(body.sim_type, 20);
+            const description = cleanText(body.description, 1500);
+            const pricing = validPrice(body, ["fixed", "negotiable", "contact"]);
+            if (!/^09[0-9]{9}$/.test(phone)) return json({ ok: false, error: "sim_number_invalid" }, 400);
+            if (!["همراه اول", "ایرانسل", "رایتل"].includes(operator) || !["دائمی", "اعتباری"].includes(simType)) return json({ ok: false, error: "sim_fields_invalid" }, 400);
+            if (pricing.error) return json({ ok: false, error: pricing.error }, 400);
+            const id = crypto.randomUUID();
+            try {
+              await env.DB.prepare("INSERT INTO sim_listings (id, seller_id, phone_number, operator, sim_type, price, price_type, description, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')").bind(id, auth.profile.id, phone, operator, simType, pricing.price, pricing.priceType, description || null).run();
+            } catch (error) {
+              if (String(error && error.message || "").toLowerCase().includes("unique")) return json({ ok: false, error: "sim_duplicate" }, 409);
+              throw error;
+            }
+            const item = await env.DB.prepare("SELECT id, operator, sim_type, status, created_at FROM sim_listings WHERE id = ? AND seller_id = ?").bind(id, auth.profile.id).first();
+            return json({ ok: true, item, message: "sim_submitted_for_review" }, 201);
+          }
+        }
         if (url.pathname === "/api/domain-listings" && request.method === "POST") {
           const auth = await authenticatedProfile(request, env);
           if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
