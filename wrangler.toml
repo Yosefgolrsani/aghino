@@ -30,11 +30,13 @@ database_name = "aghino-preview-db"
 database_id = "551b3375-6764-49ab-9ea8-69cf2ea4975a"
 
 [env.preview.vars]
+ADMIN_EMAILS = "yosefgolrsani@gmail.com"
 SUPABASE_URL = "https://oeqvdsrqqktizfqifllq.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm"
 
 # Cloudflare Workers Builds preview deployments
 [previews.vars]
+ADMIN_EMAILS = "yosefgolrsani@gmail.com"
 SUPABASE_URL = "https://oeqvdsrqqktizfqifllq.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm"
 
