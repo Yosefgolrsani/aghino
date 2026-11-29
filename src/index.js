@@ -96,7 +96,7 @@ function validPrice(body, allowedPriceTypes) {
   if (price !== null && (!Number.isSafeInteger(price) || price < 0 || price > 9000000000000000)) {
     return { error: "price_invalid" };
   }
-  if (["fixed", "negotiable"].includes(priceType) && price === null) {
+  if (priceType === "fixed" && price === null) {
     return { error: "price_required" };
   }
   if (["free", "contact"].includes(priceType)) price = null;
