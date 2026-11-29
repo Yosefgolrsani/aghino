@@ -80,6 +80,15 @@ async function ensureProfile(db, authUser) {
   return profile;
 }
 
+async function verifiedAdmin(request, env) {
+  const auth = await verifiedUser(request, env);
+  if (auth.error) return auth;
+  const allowed = (env.ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+  const email = cleanText(auth.user.email, 254).toLowerCase();
+  if (!allowed.length || !allowed.includes(email)) return { error: 'admin_forbidden', status: 403 };
+  return { user: auth.user };
+}
+
 async function authenticatedProfile(request, env) {
   const auth = await verifiedUser(request, env);
   if (auth.error) return auth;
@@ -292,6 +301,36 @@ export default {
           return json({ ok: true, item, message: "domain_submitted_for_review" }, 201);
         }
 
+        if (url.pathname === '/api/admin/review-queue' && request.method === 'GET') {
+          const admin = await verifiedAdmin(request, env);
+          if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS sim_listings (id TEXT PRIMARY KEY, seller_id TEXT NOT NULL REFERENCES users(id), phone_number TEXT NOT NULL UNIQUE, operator TEXT NOT NULL, sim_type TEXT NOT NULL, price INTEGER, price_type TEXT NOT NULL DEFAULT 'negotiable', description TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          const kind = cleanText(url.searchParams.get('kind'), 20) || 'listings';
+          const queries = {
+            listings: "SELECT l.id, l.title AS label, l.category AS detail, l.description, l.price, l.price_type, l.province, l.city, l.created_at, u.email AS seller_email, u.display_name AS seller_name FROM listings l LEFT JOIN users u ON u.id = l.seller_id WHERE l.status = 'pending' ORDER BY l.created_at ASC LIMIT 100",
+            domains: "SELECT d.id, d.domain_name AS label, d.extension AS detail, d.description, d.price, d.price_type, d.created_at, u.email AS seller_email, u.display_name AS seller_name FROM domain_listings d LEFT JOIN users u ON u.id = d.seller_id WHERE d.status = 'pending' ORDER BY d.created_at ASC LIMIT 100",
+            sims: "SELECT s.id, substr(s.phone_number,1,4) || '*****' || substr(s.phone_number,-2) AS label, s.operator || ' · ' || s.sim_type AS detail, s.description, s.price, s.price_type, s.created_at, u.email AS seller_email, u.display_name AS seller_name FROM sim_listings s LEFT JOIN users u ON u.id = s.seller_id WHERE s.status = 'pending' ORDER BY s.created_at ASC LIMIT 100"
+          };
+          if (!queries[kind]) return json({ ok: false, error: 'review_kind_invalid' }, 400);
+          const rows = await env.DB.prepare(queries[kind]).all();
+          return json({ ok: true, kind, items: rows.results || [] });
+        }
+
+        if (url.pathname === '/api/admin/review' && request.method === 'POST') {
+          const admin = await verifiedAdmin(request, env);
+          if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
+          const parsed = await readJson(request);
+          if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+          const kind = cleanText(parsed.value.kind, 20);
+          const id = cleanText(parsed.value.id, 80);
+          const status = cleanText(parsed.value.status, 20);
+          const tables = { listings: 'listings', domains: 'domain_listings', sims: 'sim_listings' };
+          if (!tables[kind] || !id || !['published', 'rejected'].includes(status)) return json({ ok: false, error: 'review_action_invalid' }, 400);
+          if (kind === 'sims') await env.DB.prepare("CREATE TABLE IF NOT EXISTS sim_listings (id TEXT PRIMARY KEY, seller_id TEXT NOT NULL REFERENCES users(id), phone_number TEXT NOT NULL UNIQUE, operator TEXT NOT NULL, sim_type TEXT NOT NULL, price INTEGER, price_type TEXT NOT NULL DEFAULT 'negotiable', description TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          const result = await env.DB.prepare('UPDATE ' + tables[kind] + " SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND status = 'pending'").bind(status, id).run();
+          if (!result.meta || result.meta.changes !== 1) return json({ ok: false, error: 'pending_item_not_found' }, 404);
+          return json({ ok: true, id, status });
+        }
         return json({ ok: false, error: "not_found" }, 404);
       } catch (error) {
         return json({ ok: false, error: "request_failed" }, 500);
