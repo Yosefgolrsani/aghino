@@ -313,6 +313,15 @@ export default {
             const rows = await env.DB.prepare("SELECT id, title, slug, summary, body, status, created_at, published_at FROM news_posts ORDER BY created_at DESC LIMIT 100").all();
             return json({ ok: true, items: rows.results || [] });
           }
+          if (url.pathname === '/api/admin/news' && request.method === 'DELETE') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
+            const id = cleanText(url.searchParams.get('id'), 80);
+            if (!id) return json({ ok: false, error: 'news_id_required' }, 400);
+            const result = await env.DB.prepare("DELETE FROM news_posts WHERE id = ?").bind(id).run();
+            if (!result.meta || result.meta.changes !== 1) return json({ ok: false, error: 'news_not_found' }, 404);
+            return json({ ok: true, id, deleted: true });
+          }
           if (url.pathname === '/api/admin/news' && request.method === 'POST') {
             const admin = await verifiedAdmin(request, env);
             if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
