@@ -318,14 +318,37 @@ export default {
             if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
             const parsed = await readJson(request, 30000);
             if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+            const status = cleanText(parsed.value.status, 20) || 'draft';
+            if (!['draft','published'].includes(status)) return json({ ok: false, error: 'news_fields_invalid' }, 400);
+            const now = new Date().toISOString();
+            const existingId = cleanText(parsed.value.id, 80);
+            if (existingId) {
+              const existing = await env.DB.prepare("SELECT id FROM news_posts WHERE id = ?").bind(existingId).first();
+              if (!existing) return json({ ok: false, error: 'news_not_found' }, 404);
+              const hasContent = ['title','slug','summary','body'].some(key => Object.prototype.hasOwnProperty.call(parsed.value, key));
+              if (hasContent) {
+                const title = cleanText(parsed.value.title, 140);
+                const slug = cleanText(parsed.value.slug, 100).toLowerCase();
+                const summary = cleanText(parsed.value.summary, 300);
+                const body = cleanText(parsed.value.body, 12000);
+                if (title.length < 4 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || summary.length < 10 || body.length < 30) return json({ ok: false, error: 'news_fields_invalid' }, 400);
+                try {
+                  await env.DB.prepare("UPDATE news_posts SET title=?,slug=?,summary=?,body=?,status=?,updated_at=?,published_at=? WHERE id=?").bind(title,slug,summary,body,status,now,status==='published'?now:null,existingId).run();
+                } catch (error) {
+                  if (String(error && error.message || '').toLowerCase().includes('unique')) return json({ ok: false, error: 'news_slug_exists' }, 409);
+                  throw error;
+                }
+              } else {
+                await env.DB.prepare("UPDATE news_posts SET status=?,updated_at=?,published_at=? WHERE id=?").bind(status,now,status==='published'?now:null,existingId).run();
+              }
+              return json({ ok: true, id: existingId, status });
+            }
             const title = cleanText(parsed.value.title, 140);
             const slug = cleanText(parsed.value.slug, 100).toLowerCase();
             const summary = cleanText(parsed.value.summary, 300);
             const body = cleanText(parsed.value.body, 12000);
-            const status = cleanText(parsed.value.status, 20) || 'draft';
-            if (title.length < 4 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || summary.length < 10 || body.length < 30 || !['draft','published'].includes(status)) return json({ ok: false, error: 'news_fields_invalid' }, 400);
+            if (title.length < 4 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || summary.length < 10 || body.length < 30) return json({ ok: false, error: 'news_fields_invalid' }, 400);
             const id = crypto.randomUUID();
-            const now = new Date().toISOString();
             try {
               await env.DB.prepare("INSERT INTO news_posts (id,title,slug,summary,body,status,author_email,published_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,title,slug,summary,body,status,admin.user.email,status==='published'?now:null).run();
             } catch (error) {
