@@ -15,3 +15,15 @@ database_id = "4e2fbfdd-9732-483a-8ead-a63be1e0cfed"
 [vars]
 SUPABASE_URL = "https://oeqvdsrqqktizfqifllq.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm"
+
+[env.preview]
+name = "aghino-preview"
+
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "aghino-preview-db"
+database_id = "551b3375-6764-49ab-9ea8-69cf2ea4975a"
+
+[env.preview.vars]
+SUPABASE_URL = "https://oeqvdsrqqktizfqifllq.supabase.co"
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm"
