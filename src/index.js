@@ -1,0 +1,267 @@
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    },
+  });
+
+function boundedInt(value, fallback, min, max) {
+  const n = Number.parseInt(value ?? "", 10);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+}
+
+function cleanText(value, max) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+async function readJson(request, maxBytes = 12000) {
+  const contentType = request.headers.get("Content-Type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    return { error: "json_required", status: 415 };
+  }
+  const raw = await request.text();
+  if (raw.length > maxBytes) return { error: "request_too_large", status: 413 };
+  try {
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      return { error: "invalid_json", status: 400 };
+    }
+    return { value };
+  } catch {
+    return { error: "invalid_json", status: 400 };
+  }
+}
+
+async function verifiedUser(request, env) {
+  const authorization = request.headers.get("Authorization") || "";
+  const match = authorization.match(/^Bearer\s+(.+)$/i);
+  if (!match) return { error: "unauthorized", status: 401 };
+  if (!env.SUPABASE_URL || !env.SUPABASE_PUBLISHABLE_KEY) {
+    return { error: "auth_configuration_missing", status: 503 };
+  }
+
+  const response = await fetch(env.SUPABASE_URL.replace(/\/$/, "") + "/auth/v1/user", {
+    headers: {
+      apikey: env.SUPABASE_PUBLISHABLE_KEY,
+      Authorization: "Bearer " + match[1],
+    },
+  });
+  if (!response.ok) return { error: "invalid_session", status: 401 };
+
+  const user = await response.json();
+  if (!user.id || !user.email || !(user.email_confirmed_at || user.confirmed_at)) {
+    return { error: "email_not_confirmed", status: 403 };
+  }
+  return { user };
+}
+
+async function ensureProfile(db, authUser) {
+  const email = cleanText(authUser.email, 254).toLowerCase();
+  const metaName = authUser.user_metadata && (
+    authUser.user_metadata.full_name || authUser.user_metadata.name
+  );
+  const displayName = cleanText(metaName, 80) ||
+    email.split("@")[0].slice(0, 80) || "کاربر آگهینو";
+
+  await db.prepare(
+    `INSERT OR IGNORE INTO users (id, email, display_name)
+     VALUES (?, ?, ?)`
+  ).bind(authUser.id, email, displayName).run();
+
+  const profile = await db.prepare(
+    "SELECT id, email, phone, display_name, avatar_url, role, status, created_at FROM users WHERE id = ?"
+  ).bind(authUser.id).first();
+
+  if (!profile) throw new Error("profile_create_failed");
+  if (profile.status !== "active") return { suspended: true };
+  return profile;
+}
+
+async function authenticatedProfile(request, env) {
+  const auth = await verifiedUser(request, env);
+  if (auth.error) return auth;
+  const profile = await ensureProfile(env.DB, auth.user);
+  if (profile.suspended) return { error: "account_suspended", status: 403 };
+  return { profile };
+}
+
+function validPrice(body, allowedPriceTypes) {
+  const priceType = cleanText(body.price_type, 20) || "fixed";
+  let price = body.price === "" || body.price === null || body.price === undefined
+    ? null : Number(body.price);
+  if (!allowedPriceTypes.includes(priceType)) return { error: "price_type_invalid" };
+  if (price !== null && (!Number.isSafeInteger(price) || price < 0 || price > 9000000000000000)) {
+    return { error: "price_invalid" };
+  }
+  if (["fixed", "negotiable"].includes(priceType) && price === null) {
+    return { error: "price_required" };
+  }
+  if (["free", "contact"].includes(priceType)) price = null;
+  return { priceType, price };
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname.startsWith("/api/")) {
+      if (!env.DB) {
+        return json({ ok: false, error: "database_binding_missing" }, 503);
+      }
+
+      try {
+        if (url.pathname === "/api/health" && request.method === "GET") {
+          await env.DB.prepare("SELECT 1 AS ok").first();
+          return json({ ok: true, app: "Aghino", database: "connected" });
+        }
+
+        if (url.pathname === "/api/listings" && request.method === "GET") {
+          const limit = boundedInt(url.searchParams.get("limit"), 24, 1, 60);
+          const offset = boundedInt(url.searchParams.get("offset"), 0, 0, 10000);
+          const category = cleanText(url.searchParams.get("category"), 60);
+          const city = cleanText(url.searchParams.get("city"), 80);
+          const where = ["status = 'published'"];
+          const binds = [];
+          if (category) { where.push("category = ?"); binds.push(category); }
+          if (city) { where.push("city = ?"); binds.push(city); }
+          binds.push(limit, offset);
+          const rows = await env.DB.prepare(
+            `SELECT id, category, title, description, price, price_type,
+                    province, city, images_json, view_count, created_at
+             FROM listings WHERE ${where.join(" AND ")}
+             ORDER BY created_at DESC LIMIT ? OFFSET ?`
+          ).bind(...binds).all();
+          return json({ ok: true, items: rows.results || [], limit, offset });
+        }
+
+        if (url.pathname === "/api/domains" && request.method === "GET") {
+          const limit = boundedInt(url.searchParams.get("limit"), 24, 1, 60);
+          const offset = boundedInt(url.searchParams.get("offset"), 0, 0, 10000);
+          const extension = cleanText(url.searchParams.get("extension"), 20).toLowerCase();
+          const where = ["status = 'published'"];
+          const binds = [];
+          if (extension) { where.push("extension = ?"); binds.push(extension); }
+          binds.push(limit, offset);
+          const rows = await env.DB.prepare(
+            `SELECT id, domain_name, extension, price, price_type, description, created_at
+             FROM domain_listings WHERE ${where.join(" AND ")}
+             ORDER BY created_at DESC LIMIT ? OFFSET ?`
+          ).bind(...binds).all();
+          return json({ ok: true, items: rows.results || [], limit, offset });
+        }
+
+        if (url.pathname === "/api/me" && request.method === "GET") {
+          const auth = await authenticatedProfile(request, env);
+          if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+          const counts = await env.DB.prepare(
+            "SELECT COUNT(*) AS total FROM listings WHERE seller_id = ?"
+          ).bind(auth.profile.id).first();
+          return json({ ok: true, user: auth.profile, listing_count: counts?.total || 0 });
+        }
+
+        if (url.pathname === "/api/me/listings" && request.method === "GET") {
+          const auth = await authenticatedProfile(request, env);
+          if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+          const rows = await env.DB.prepare(
+            `SELECT id, category, title, description, price, price_type, province, city,
+                    status, created_at, updated_at
+             FROM listings WHERE seller_id = ?
+             ORDER BY created_at DESC LIMIT 100`
+          ).bind(auth.profile.id).all();
+          return json({ ok: true, items: rows.results || [] });
+        }
+
+        if (url.pathname === "/api/me/domain-listings" && request.method === "GET") {
+          const auth = await authenticatedProfile(request, env);
+          if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+          const rows = await env.DB.prepare(
+            `SELECT id, domain_name, extension, price, price_type, description,
+                    status, created_at, updated_at
+             FROM domain_listings WHERE seller_id = ?
+             ORDER BY created_at DESC LIMIT 100`
+          ).bind(auth.profile.id).all();
+          return json({ ok: true, items: rows.results || [] });
+        }
+
+        if (url.pathname === "/api/listings" && request.method === "POST") {
+          const auth = await authenticatedProfile(request, env);
+          if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+          const parsed = await readJson(request);
+          if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+          const body = parsed.value;
+          const category = cleanText(body.category, 60);
+          const title = cleanText(body.title, 100);
+          const description = cleanText(body.description, 3000);
+          const province = cleanText(body.province, 80);
+          const city = cleanText(body.city, 80);
+          const pricing = validPrice(body, ["fixed", "negotiable", "free", "contact"]);
+
+          if (!category || title.length < 4 || description.length < 10) {
+            return json({ ok: false, error: "required_fields_invalid" }, 400);
+          }
+          if (pricing.error) return json({ ok: false, error: pricing.error }, 400);
+
+          const id = crypto.randomUUID();
+          await env.DB.prepare(
+            `INSERT INTO listings
+              (id, seller_id, category, title, description, price, price_type, province, city, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')`
+          ).bind(
+            id, auth.profile.id, category, title, description, pricing.price,
+            pricing.priceType, province || null, city || null
+          ).run();
+
+          const item = await env.DB.prepare(
+            "SELECT id, category, title, status, created_at FROM listings WHERE id = ? AND seller_id = ?"
+          ).bind(id, auth.profile.id).first();
+          return json({ ok: true, item, message: "listing_submitted_for_review" }, 201);
+        }
+
+        if (url.pathname === "/api/domain-listings" && request.method === "POST") {
+          const auth = await authenticatedProfile(request, env);
+          if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+          const parsed = await readJson(request);
+          if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+          const body = parsed.value;
+          const domainName = cleanText(body.domain_name, 253).toLowerCase();
+          const extension = cleanText(body.extension, 20).toLowerCase();
+          const description = cleanText(body.description, 2000);
+          const pricing = validPrice(body, ["fixed", "negotiable", "contact"]);
+
+          if (!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(domainName)) {
+            return json({ ok: false, error: "domain_name_invalid" }, 400);
+          }
+          if (!extension || !domainName.endsWith(extension) || !/^\.[a-z]{2,63}$/.test(extension)) {
+            return json({ ok: false, error: "domain_extension_invalid" }, 400);
+          }
+          if (pricing.error) return json({ ok: false, error: pricing.error }, 400);
+
+          const id = crypto.randomUUID();
+          await env.DB.prepare(
+            `INSERT INTO domain_listings
+              (id, seller_id, domain_name, extension, price, price_type, description, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`
+          ).bind(
+            id, auth.profile.id, domainName, extension, pricing.price,
+            pricing.priceType, description || null
+          ).run();
+
+          const item = await env.DB.prepare(
+            "SELECT id, domain_name, extension, status, created_at FROM domain_listings WHERE id = ? AND seller_id = ?"
+          ).bind(id, auth.profile.id).first();
+          return json({ ok: true, item, message: "domain_submitted_for_review" }, 201);
+        }
+
+        return json({ ok: false, error: "not_found" }, 404);
+      } catch (error) {
+        return json({ ok: false, error: "request_failed" }, 500);
+      }
+    }
+
+    if (!env.ASSETS) return new Response("Site assets are unavailable", { status: 503 });
+    return env.ASSETS.fetch(request);
+  },
+};
