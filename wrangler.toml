@@ -13,6 +13,7 @@ database_name = "aghino-db"
 database_id = "4e2fbfdd-9732-483a-8ead-a63be1e0cfed"
 
 [vars]
+ADMIN_EMAILS = "yosefgolrsani@gmail.com"
 SUPABASE_URL = "https://oeqvdsrqqktizfqifllq.supabase.co"
 SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm"
 
