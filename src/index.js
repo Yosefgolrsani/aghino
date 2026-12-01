@@ -138,6 +138,34 @@ export default {
           return json({ ok: true, app: "Aghino", database: "connected" });
         }
 
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS listing_contacts (listing_id TEXT PRIMARY KEY REFERENCES listings(id) ON DELETE CASCADE, phone_number TEXT NOT NULL, phone_public INTEGER NOT NULL DEFAULT 0)").run();
+        if (url.pathname === "/api/conversations" && request.method === "POST") {
+          const auth = await authenticatedProfile(request, env); if (auth.error) return json({ok:false,error:auth.error},auth.status);
+          const parsed = await readJson(request); if (parsed.error) return json({ok:false,error:parsed.error},parsed.status);
+          const listingId = cleanText(parsed.value.listing_id,80);
+          const listing = await env.DB.prepare("SELECT id,seller_id,title FROM listings WHERE id=? AND status='published'").bind(listingId).first();
+          if (!listing) return json({ok:false,error:"listing_not_found"},404);
+          if (listing.seller_id === auth.profile.id) return json({ok:false,error:"cannot_message_self"},400);
+          let conv = await env.DB.prepare("SELECT id FROM conversations WHERE listing_id=? AND buyer_id=? AND seller_id=? ORDER BY created_at DESC LIMIT 1").bind(listingId,auth.profile.id,listing.seller_id).first();
+          if (!conv) { const id=crypto.randomUUID(); await env.DB.prepare("INSERT INTO conversations (id,listing_id,buyer_id,seller_id) VALUES (?,?,?,?)").bind(id,listingId,auth.profile.id,listing.seller_id).run(); conv={id}; }
+          return json({ok:true,conversation_id:conv.id,listing_title:listing.title});
+        }
+        if (url.pathname === "/api/conversations" && request.method === "GET") {
+          const auth=await authenticatedProfile(request,env); if(auth.error)return json({ok:false,error:auth.error},auth.status);
+          const rows=await env.DB.prepare("SELECT c.id,c.listing_id,l.title AS listing_title,(SELECT body FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message FROM conversations c LEFT JOIN listings l ON l.id=c.listing_id WHERE c.buyer_id=? OR c.seller_id=? ORDER BY c.updated_at DESC LIMIT 50").bind(auth.profile.id,auth.profile.id).all();
+          return json({ok:true,items:rows.results||[]});
+        }
+        const chatMatch=url.pathname.match(/^\\/api\\/conversations\\/([a-f0-9-]+)\\/messages$/i);
+        if(chatMatch && (request.method==="GET" || request.method==="POST")) {
+          const auth=await authenticatedProfile(request,env); if(auth.error)return json({ok:false,error:auth.error},auth.status);
+          const conv=await env.DB.prepare("SELECT id FROM conversations WHERE id=? AND (buyer_id=? OR seller_id=?)").bind(chatMatch[1],auth.profile.id,auth.profile.id).first();
+          if(!conv)return json({ok:false,error:"conversation_not_found"},404);
+          if(request.method==="GET"){const rows=await env.DB.prepare("SELECT id,sender_id,body,created_at FROM messages WHERE conversation_id=? ORDER BY created_at ASC LIMIT 200").bind(chatMatch[1]).all();return json({ok:true,items:rows.results||[]});}
+          const parsed=await readJson(request,5000);if(parsed.error)return json({ok:false,error:parsed.error},parsed.status);
+          const body=cleanText(parsed.value.body,2000);if(!body)return json({ok:false,error:"message_required"},400);
+          const id=crypto.randomUUID();await env.DB.prepare("INSERT INTO messages (id,conversation_id,sender_id,body) VALUES (?,?,?,?)").bind(id,chatMatch[1],auth.profile.id,body).run();
+          await env.DB.prepare("UPDATE conversations SET updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(chatMatch[1]).run();return json({ok:true,id},201);
+        }
         if (url.pathname === "/api/listings" && request.method === "GET") {
           const limit = boundedInt(url.searchParams.get("limit"), 24, 1, 60);
           const offset = boundedInt(url.searchParams.get("offset"), 0, 0, 10000);
@@ -149,9 +177,11 @@ export default {
           if (city) { where.push("city = ?"); binds.push(city); }
           binds.push(limit, offset);
           const rows = await env.DB.prepare(
-            `SELECT id, category, title, description, price, price_type,
-                    province, city, images_json, view_count, created_at
-             FROM listings WHERE ${where.join(" AND ")}
+            `SELECT l.id, l.category, l.title, l.description, l.price, l.price_type,
+                    l.province, l.city, l.images_json, l.view_count, l.created_at,
+                    CASE WHEN c.phone_public=1 THEN c.phone_number ELSE NULL END AS contact_phone
+             FROM listings l LEFT JOIN listing_contacts c ON c.listing_id=l.id
+             WHERE ${where.map(x => x.replace("status","l.status").replace("category","l.category").replace("city","l.city")).join(" AND ")}
              ORDER BY created_at DESC LIMIT ? OFFSET ?`
           ).bind(...binds).all();
           return json({ ok: true, items: rows.results || [], limit, offset });
@@ -217,6 +247,10 @@ export default {
           const description = cleanText(body.description, 3000);
           const province = cleanText(body.province, 80);
           const city = cleanText(body.city, 80);
+          const contactPhone = cleanText(body.contact_phone, 20).replace(/[\\s-]/g, "");
+          const phonePublic = body.phone_public === true;
+          if (contactPhone && !/^09[0-9]{9}$/.test(contactPhone)) return json({ok:false,error:"contact_phone_invalid"},400);
+          if (phonePublic && !contactPhone) return json({ok:false,error:"contact_phone_required"},400);
           const pricing = validPrice(body, ["fixed", "negotiable", "free", "contact"]);
 
           if (!category || title.length < 4 || description.length < 10) {
@@ -234,6 +268,7 @@ export default {
             pricing.priceType, province || null, city || null
           ).run();
 
+          if (contactPhone) await env.DB.prepare("INSERT INTO listing_contacts (listing_id,phone_number,phone_public) VALUES (?,?,?)").bind(id,contactPhone,phonePublic?1:0).run();
           const item = await env.DB.prepare(
             "SELECT id, category, title, status, created_at FROM listings WHERE id = ? AND seller_id = ?"
           ).bind(id, auth.profile.id).first();
