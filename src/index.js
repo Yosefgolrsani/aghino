@@ -155,7 +155,7 @@ export default {
           const rows=await env.DB.prepare("SELECT c.id,c.listing_id,l.title AS listing_title,(SELECT body FROM messages m WHERE m.conversation_id=c.id ORDER BY m.created_at DESC LIMIT 1) AS last_message FROM conversations c LEFT JOIN listings l ON l.id=c.listing_id WHERE c.buyer_id=? OR c.seller_id=? ORDER BY c.updated_at DESC LIMIT 50").bind(auth.profile.id,auth.profile.id).all();
           return json({ok:true,items:rows.results||[]});
         }
-        const chatMatch=url.pathname.match(/^\\/api\\/conversations\\/([a-f0-9-]+)\\/messages$/i);
+        const chatMatch=url.pathname.match(/^\/api\/conversations\/([a-f0-9-]+)\/messages$/i);
         if(chatMatch && (request.method==="GET" || request.method==="POST")) {
           const auth=await authenticatedProfile(request,env); if(auth.error)return json({ok:false,error:auth.error},auth.status);
           const conv=await env.DB.prepare("SELECT id FROM conversations WHERE id=? AND (buyer_id=? OR seller_id=?)").bind(chatMatch[1],auth.profile.id,auth.profile.id).first();
@@ -182,7 +182,7 @@ export default {
                     CASE WHEN c.phone_public=1 THEN c.phone_number ELSE NULL END AS contact_phone
              FROM listings l LEFT JOIN listing_contacts c ON c.listing_id=l.id
              WHERE ${where.map(x => x.replace("status","l.status").replace("category","l.category").replace("city","l.city")).join(" AND ")}
-             ORDER BY created_at DESC LIMIT ? OFFSET ?`
+             ORDER BY l.created_at DESC LIMIT ? OFFSET ?`
           ).bind(...binds).all();
           return json({ ok: true, items: rows.results || [], limit, offset });
         }
