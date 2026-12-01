@@ -460,6 +460,23 @@ export default {
     }
 
     if (!env.ASSETS) return new Response("Site assets are unavailable", { status: 503 });
+
+    // Automatically reopen the original Aghino homepage at midnight Iran time on 11 Azar 1405.
+    // Until then, the deployed maintenance index.html remains the public homepage.
+    const reopenAt = Date.parse("2026-12-01T20:30:00Z");
+    if ((url.pathname === "/" || url.pathname === "/index.html") && Date.now() >= reopenAt) {
+      const homepageUrl = new URL("/index-before-maintenance-2026-11-30.html", url);
+      const homepage = await env.ASSETS.fetch(new Request(homepageUrl, request));
+      const headers = new Headers(homepage.headers);
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("Pragma", "no-cache");
+      return new Response(homepage.body, {
+        status: homepage.status,
+        statusText: homepage.statusText,
+        headers
+      });
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
