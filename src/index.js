@@ -138,6 +138,8 @@ export default {
           return json({ ok: true, app: "Aghino", database: "connected" });
         }
 
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY, listing_id TEXT REFERENCES listings(id), domain_listing_id TEXT, buyer_id TEXT NOT NULL REFERENCES users(id), seller_id TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE, sender_id TEXT NOT NULL REFERENCES users(id), body TEXT NOT NULL, read_at TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS listing_contacts (listing_id TEXT PRIMARY KEY REFERENCES listings(id) ON DELETE CASCADE, phone_number TEXT NOT NULL, phone_public INTEGER NOT NULL DEFAULT 0)").run();
         if (url.pathname === "/api/conversations" && request.method === "POST") {
           const auth = await authenticatedProfile(request, env); if (auth.error) return json({ok:false,error:auth.error},auth.status);
