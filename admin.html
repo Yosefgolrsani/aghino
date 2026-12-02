@@ -16,6 +16,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
 <script>
 if(!window.supabase||!window.supabase.createClient){document.getElementById('status').textContent='کتابخانه ورود بارگذاری نشد؛ اتصال اینترنت یا فیلترشکن را بررسی و صفحه را دوباره باز کن.';throw new Error('Supabase library unavailable')}
+if(!window.supabase||!window.supabase.createClient){document.getElementById('status').textContent='کتابخانه ورود بارگذاری نشد؛ اتصال اینترنت را بررسی و صفحه را دوباره باز کن.';throw new Error('Supabase library unavailable')}
 const client=window.supabase.createClient('https://oeqvdsrqqktizfqifllq.supabase.co','sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm');
 let kind='listings';
 const statusBox=document.getElementById('status'),itemsBox=document.getElementById('items');
