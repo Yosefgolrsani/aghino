@@ -14,3 +14,5 @@ Deploy embedded Aghino Market TV broadcast on homepage.
 Ensure homepage index and launch pages both embed Market TV broadcast.
 
 Deploy restored contact phone field on the homepage listing form.
+
+Deploy admin room access link and contact phone review display.
