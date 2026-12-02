@@ -13,6 +13,8 @@
 <nav class="tabs"><button class="btn tab active" data-kind="listings">آگهی‌ها</button><button class="btn tab" data-kind="domains">دامنه‌ها</button><button class="btn tab" data-kind="sims">سیم‌کارت‌ها</button><button class="btn tab" data-kind="published">آگهی‌های منتشرشده</button></nav>
 <div class="status" id="status">در حال بررسی دسترسی مدیر...</div><section id="items"></section>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 <script>
 function bootAdmin(){
 if(!window.supabase||!window.supabase.createClient){document.getElementById('status').textContent='کتابخانه ورود بارگذاری نشد؛ اتصال اینترنت یا فیلترشکن را بررسی و صفحه را دوباره باز کن.';throw new Error('Supabase library unavailable')}
@@ -35,20 +37,5 @@ async function decide(id,status,yes,no){if(!confirm(status==='published'?'این
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{kind=btn.dataset.kind;document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));load()}));
 load();
 }
-(function(){
-  const status=document.getElementById('status');
-  function loadScript(src,timeoutMs){
-    return new Promise((resolve,reject)=>{
-      const s=document.createElement('script');s.src=src;s.async=true;
-      const timer=setTimeout(()=>{s.remove();reject(new Error('بارگذاری سرویس ورود زمان‌بر شد.'));},timeoutMs);
-      s.onload=()=>{clearTimeout(timer);resolve();};
-      s.onerror=()=>{clearTimeout(timer);s.remove();reject(new Error('بارگذاری ناموفق بود.'));};
-      document.head.appendChild(s);
-    });
-  }
-  loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',7000)
-    .catch(()=>loadScript('https://unpkg.com/@supabase/supabase-js@2',7000))
-    .then(()=>bootAdmin())
-    .catch(()=>{status.textContent='اتصال به سرویس ورود برقرار نشد. اینترنت یا فیلترشکن را بررسی کن و صفحه را دوباره باز کن. برای ورود، ابتدا به صفحه اصلی برگرد و وارد حساب مدیر شو.';});
-})();
+bootAdmin();
 </script></body></html>
