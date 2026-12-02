@@ -75,7 +75,7 @@ function startMusicPlaylist(){
  const first=musicTracks[0];
  const queue=musicTracks.slice(1).map(x=>x.id).join(',');
  const frame=document.createElement('iframe');
- frame.src='https://www.youtube.com/embed/'+first.id+'?autoplay=1&playsinline=1&rel=0&listType=playlist&playlist='+queue;
+ frame.src='https://www.youtube.com/embed/'+first.id+'?autoplay=1&playsinline=1&rel=0&playlist='+queue;
  frame.title='پلی‌لیست موسیقی ایرانی آگهینو';
  frame.allow='autoplay; encrypted-media; picture-in-picture; web-share';
  frame.allowFullscreen=true;
