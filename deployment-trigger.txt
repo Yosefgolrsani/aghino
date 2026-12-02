@@ -4,3 +4,5 @@ Latest production build requested after account listing edit feature.
 Production deployment requested after listing contact edit fix.
 
 Deploy Aghino Market TV product video channel and admin controls.
+
+Deploy animated Market TV with live price board and original ambient music.
