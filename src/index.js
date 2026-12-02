@@ -238,7 +238,7 @@ export default {
           const description = cleanText(body.description, 3000);
           const province = cleanText(body.province, 80);
           const city = cleanText(body.city, 80);
-          const contactPhone = cleanText(body.contact_phone, 20).replace(/[\\s-]/g, "");
+          const contactPhone = cleanText(body.contact_phone, 20).replace(/[\s-]/g, "");
           const phonePublic = body.phone_public === true;
           if (contactPhone && !/^09[0-9]{9}$/.test(contactPhone)) {
             return json({ ok: false, error: "contact_phone_invalid" }, 400);
@@ -296,7 +296,7 @@ export default {
           const description = cleanText(body.description, 3000);
           const province = cleanText(body.province, 80);
           const city = cleanText(body.city, 80);
-          const contactPhone = cleanText(body.contact_phone, 20).replace(/[\\s-]/g, "");
+          const contactPhone = cleanText(body.contact_phone, 20).replace(/[\s-]/g, "");
           const phonePublic = body.phone_public === true;
           if (contactPhone && !/^09[0-9]{9}$/.test(contactPhone)) return json({ok:false,error:"contact_phone_invalid"},400);
           if (phonePublic && !contactPhone) return json({ok:false,error:"contact_phone_required"},400);
