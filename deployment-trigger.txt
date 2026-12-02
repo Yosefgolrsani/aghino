@@ -6,3 +6,5 @@ Production deployment requested after listing contact edit fix.
 Deploy Aghino Market TV product video channel and admin controls.
 
 Deploy animated Market TV with live price board and original ambient music.
+
+Deploy NerkhAra live market broadcast, Aghino station logo, fullscreen and original ambient music.
