@@ -107,14 +107,18 @@ const apiItems=Array.isArray(d.items)?d.items:[];
 const hashes=new Set(defaults.map(v=>v.embed_url.split('/videohash/')[1]?.split('/')[0]));
 const extras=apiItems.filter(v=>!hashes.has(String(v.embed_url||'').split('/videohash/')[1]?.split('/')[0]));
 render([...defaults,...extras])}catch(e){$('videoGrid').textContent='دریافت ویدیوها با مشکل روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.'}}
-const marketUrl='https://nerkhara.com/api/v1/latest.json';
+const marketUrl='/api/market-prices';
 const marketSymbols=['usd','eur','gold-18k','coin-emami','xau','usdt','brent','btc'];
 const marketNames={usd:'دلار آزاد',eur:'یورو', 'gold-18k':'طلای ۱۸ عیار · گرم','coin-emami':'سکه امامی',xau:'اونس جهانی طلا',usdt:'تتر',brent:'نفت برنت',btc:'بیت‌کوین'};
 const money=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
 const unitLabel=u=>u==='IRT'?'تومان':u==='USD'?'دلار':u==='USDT'?'تتر':u||'';
 function drawMarket(items){
- const chosen=marketSymbols.map(id=>items.find(x=>x.id===id)).filter(x=>x&&Number.isFinite(Number(x.price)));
- const priceText=x=>money(x.price)+' '+unitLabel(x.unit);
+ const aliases={
+  usd:['usd','dollar','price_dollar_rl','usd-irr'],eur:['eur','euro'], 'gold-18k':['gold-18k','gold18','geram18','gold_18k'],
+  'coin-emami':['coin-emami','emami','sekkeh_emami','coin_emami'],xau:['xau','gold-ounce','ons','ounce'],usdt:['usdt','tether'],brent:['brent','oil-brent'],btc:['btc','bitcoin']
+ };
+ const chosen=marketSymbols.map(id=>items.find(x=>aliases[id].includes(String(x.id||x.symbol||x.code||'').toLowerCase()))).filter(x=>x&&Number.isFinite(Number(x.price)));
+ const priceText=x=>money(x.price)+' '+unitLabel(x.unit||x.currency);
  const changeText=x=>x.change_pct==null?'بدون تغییر ثبت‌شده':(Number(x.change_pct)>0?'▲ ':Number(x.change_pct)<0?'▼ ':'')+money(Math.abs(Number(x.change_pct)))+'٪';
  const tile=x=>'<div class="rate-tile"><div class="rate-name">'+marketNames[x.id]+'</div><div class="rate-price">'+priceText(x)+'</div><div class="rate-change '+(Number(x.change_pct)<0?'down':'')+'">'+changeText(x)+'</div></div>';
  $('marketBoard').innerHTML=chosen.slice(0,3).map(tile).join('')||'<div class="rate-tile">قیمت‌ها فعلاً در دسترس نیستند.</div>';
@@ -131,7 +135,7 @@ async function refreshMarket(){
   const r=await fetch(marketUrl,{cache:'no-store'});
   if(!r.ok)throw Error('خطا در دریافت منبع قیمت');
   const d=await r.json();
-  if(!Array.isArray(d.items))throw Error('ساختار داده معتبر نیست');
+  if(!r.ok||!d.ok||!Array.isArray(d.items))throw Error('ساختار داده معتبر نیست');
   drawMarket(d.items);
  }catch(e){$('marketUpdated').textContent='اتصال به منبع قیمت برقرار نشد؛ برای دیدن آخرین قیمت‌ها دوباره تلاش کن.'}
 }
