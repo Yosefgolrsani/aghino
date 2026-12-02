@@ -60,6 +60,7 @@ function playVideo(v,fromTap=false){
 }
 function render(items){const grid=$('videoGrid');grid.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='هنوز ویدیوی معرفی محصولی منتشر نشده است. به‌زودی برنامه‌های شبکه بازار در اینجا پخش می‌شوند.';grid.append(empty);return}items.forEach((v,i)=>{const card=document.createElement('article');card.className='card';card.tabIndex=0;card.setAttribute('role','button');const thumb=document.createElement('div');thumb.className='thumb';thumb.textContent='▶';const body=document.createElement('div');body.className='body';const h=document.createElement('h3');h.textContent=v.title;const p=document.createElement('p');p.textContent=v.description;const meta=document.createElement('div');meta.className='meta';meta.textContent=v.category;body.append(h,p,meta);card.append(thumb,body);card.addEventListener('click',()=>playVideo(v,true));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();playVideo(v,true)}});grid.append(card)})}
 async function load(){try{const r=await fetch('/api/market-tv');const d=await r.json();if(!r.ok||!d.ok)throw Error();const defaults=[
+{hash:'n02cgkl',title:'ویدیوی انتخابی شما از آپارات'},
 {hash:'j55o64c',title:'برنامه شبکه بازار ۱'},
 {hash:'zwb53x2',title:'برنامه شبکه بازار ۲'},
 {hash:'zfnpkut',title:'برنامه شبکه بازار ۳'},
