@@ -74,7 +74,7 @@ async function submitListing(event){
  btn.disabled=true;btn.textContent=editing?'در حال ذخیره تغییرات...':'در حال ارسال...';
  try{
   const type=document.getElementById('listingPriceType').value;
-  const body={category:document.getElementById('listingCategory').value,title:document.getElementById('listingTitle').value,description:document.getElementById('listingDescription').value,price_type:type,price:['free','contact'].includes(type)?null:document.getElementById('listingPrice').value,province:document.getElementById('listingProvince').value,city:document.getElementById('listingCity').value};
+  const body={category:document.getElementById('listingCategory').value,title:document.getElementById('listingTitle').value,description:document.getElementById('listingDescription').value,price_type:type,price:['free','contact'].includes(type)?null:document.getElementById('listingPrice').value,province:document.getElementById('listingProvince').value,city:document.getElementById('listingCity').value,contact_phone:document.getElementById('listingPhone').value,phone_public:document.getElementById('listingPhonePublic').checked};
   if(editing){
    await apiWithSession('/api/me/listings/'+encodeURIComponent(editListingId),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    listingMessage('تغییرات ذخیره شد و آگهی برای بررسی دوباره مدیران ارسال شد.',true);
