@@ -396,6 +396,59 @@ export default {
           return json({ ok: true, item, message: "domain_submitted_for_review" }, 201);
         }
 
+
+        if (url.pathname.startsWith('/api/market-tv')) {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS market_tv_videos (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL, video_url TEXT NOT NULL, embed_url TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          if (url.pathname === '/api/market-tv' && request.method === 'GET') {
+            const rows = await env.DB.prepare("SELECT id,title,description,category,video_url,embed_url,created_at FROM market_tv_videos WHERE status='published' ORDER BY created_at DESC LIMIT 100").all();
+            return json({ok:true,items:rows.results||[]});
+          }
+          if (url.pathname === '/api/market-tv/admin' && request.method === 'GET') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ok:false,error:admin.error},admin.status);
+            const rows = await env.DB.prepare("SELECT id,title,description,category,video_url,status,created_at FROM market_tv_videos ORDER BY created_at DESC LIMIT 200").all();
+            return json({ok:true,items:rows.results||[]});
+          }
+          if (url.pathname === '/api/market-tv/admin' && request.method === 'POST') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ok:false,error:admin.error},admin.status);
+            const parsed = await readJson(request);
+            if (parsed.error) return json({ok:false,error:parsed.error},parsed.status);
+            const body = parsed.value;
+            const title = cleanText(body.title,120);
+            const description = cleanText(body.description,1200);
+            const category = cleanText(body.category,60);
+            const videoUrl = cleanText(body.video_url,500);
+            const status = body.status === 'published' ? 'published' : 'draft';
+            if (title.length < 4 || description.length < 8 || !category || !videoUrl) return json({ok:false,error:'required_fields_invalid'},400);
+            let parsedUrl;
+            try { parsedUrl = new URL(videoUrl); } catch { return json({ok:false,error:'video_url_invalid'},400); }
+            if (parsedUrl.protocol !== 'https:') return json({ok:false,error:'video_url_invalid'},400);
+            const host = parsedUrl.hostname.toLowerCase();
+            let embedUrl = '';
+            if (host === 'youtu.be' || host === 'youtube.com' || host.endsWith('.youtube.com')) {
+              const videoId = host === 'youtu.be' ? parsedUrl.pathname.split('/').filter(Boolean)[0] : (parsedUrl.searchParams.get('v') || parsedUrl.pathname.match(/\\/(?:embed|shorts)\\/([A-Za-z0-9_-]+)/)?.[1]);
+              if (!videoId || !/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) return json({ok:false,error:'video_url_invalid'},400);
+              embedUrl = 'https://www.youtube-nocookie.com/embed/' + videoId;
+            } else if (host === 'aparat.com' || host.endsWith('.aparat.com')) {
+              const match = parsedUrl.pathname.match(/\\/v\\/([A-Za-z0-9_-]+)/);
+              if (!match) return json({ok:false,error:'video_url_invalid'},400);
+              embedUrl = 'https://www.aparat.com/video/video/embed/videohash/' + match[1] + '/vt/frame';
+            } else return json({ok:false,error:'video_provider_not_supported'},400);
+            const id = cleanText(body.id,80) || crypto.randomUUID();
+            await env.DB.prepare("INSERT INTO market_tv_videos (id,title,description,category,video_url,embed_url,status) VALUES (?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,description=excluded.description,category=excluded.category,video_url=excluded.video_url,embed_url=excluded.embed_url,status=excluded.status,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(id,title,description,category,videoUrl,embedUrl,status).run();
+            return json({ok:true,id,message:'video_published'},201);
+          }
+          if (url.pathname === '/api/market-tv/admin' && request.method === 'DELETE') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ok:false,error:admin.error},admin.status);
+            const id = cleanText(url.searchParams.get('id'),80);
+            if (!id) return json({ok:false,error:'video_id_required'},400);
+            await env.DB.prepare("DELETE FROM market_tv_videos WHERE id=?").bind(id).run();
+            return json({ok:true});
+          }
+        }
+
         if (url.pathname === '/api/news' || url.pathname === '/api/admin/news') {
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS news_posts (id TEXT PRIMARY KEY, title TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, summary TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', author_email TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), published_at TEXT)").run();
           if (url.pathname === '/api/news' && request.method === 'GET') {
