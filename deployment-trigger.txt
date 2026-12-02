@@ -18,3 +18,4 @@ Deploy restored contact phone field on the homepage listing form.
 Deploy admin room access link and contact phone review display.
 
 Deploy buyer-seller contact and chat actions in listing details.
+Admin delete listing deployment trigger 2026-12-02
