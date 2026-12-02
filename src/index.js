@@ -238,6 +238,14 @@ export default {
           const description = cleanText(body.description, 3000);
           const province = cleanText(body.province, 80);
           const city = cleanText(body.city, 80);
+          const contactPhone = cleanText(body.contact_phone, 20).replace(/[\\s-]/g, "");
+          const phonePublic = body.phone_public === true;
+          if (contactPhone && !/^09[0-9]{9}$/.test(contactPhone)) {
+            return json({ ok: false, error: "contact_phone_invalid" }, 400);
+          }
+          if (phonePublic && !contactPhone) {
+            return json({ ok: false, error: "contact_phone_required" }, 400);
+          }
           const pricing = validPrice(body, ["fixed", "negotiable", "free", "contact"]);
           if (!category || title.length < 4 || description.length < 10) {
             return json({ ok: false, error: "required_fields_invalid" }, 400);
@@ -252,6 +260,13 @@ export default {
           ).bind(category, title, description, pricing.price, pricing.priceType,
             province || null, city || null, editListingMatch[1], auth.profile.id).run();
           if (!result.meta?.changes) return json({ ok: false, error: "listing_not_found" }, 404);
+          if (contactPhone) {
+            await env.DB.prepare(
+              "INSERT INTO listing_contacts (listing_id, phone_number, phone_public) VALUES (?, ?, ?) ON CONFLICT(listing_id) DO UPDATE SET phone_number = excluded.phone_number, phone_public = excluded.phone_public"
+            ).bind(editListingMatch[1], contactPhone, phonePublic ? 1 : 0).run();
+          } else {
+            await env.DB.prepare("DELETE FROM listing_contacts WHERE listing_id = ?").bind(editListingMatch[1]).run();
+          }
           const item = await env.DB.prepare(
             "SELECT id, category, title, status, updated_at FROM listings WHERE id = ? AND seller_id = ?"
           ).bind(editListingMatch[1], auth.profile.id).first();
