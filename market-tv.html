@@ -36,12 +36,11 @@ const $=id=>document.getElementById(id);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed-mode');
 let adTickerTimer=null;let marketUserGesture=false;const adMessages=['آگهینو؛ بازار هوشمند ایران · ثبت رایگان آگهی در چند قدم','خرید و فروش آسان ملک و خودرو در آگهینو · aghino24.ir','کالای خودت را معرفی کن؛ مشتری مناسب را پیدا کن','ثبت آگهی رایگان · ارتباط مستقیم با آگهی‌دهنده','از خدمات و استخدام تا موبایل و خانه؛ همه در آگهینو','آگهینو؛ ساده‌تر، سریع‌تر، هوشمندتر'];
 function startNatureScene(){
- const videoId='MXLXvLpUqq4';
  const frame=document.createElement('iframe');
- frame.src='https://www.youtube-nocookie.com/embed/'+videoId+'?autoplay=1&mute=1&controls=0&loop=1&playlist='+videoId+'&playsinline=1&rel=0&modestbranding=1';
- frame.title='منظره طبیعی و چشم‌انداز کوهستانی — شبکه بازار آگهینو';
- frame.allow='autoplay; encrypted-media; picture-in-picture';
- frame.allowFullscreen=false;
+ frame.src='https://www.aparat.com/video/video/embed/videohash/n02cgkl/vt/frame?autoplay=true&muted=true';
+ frame.title='ویدیو 4K از طبیعت با کیفیت UHD';
+ frame.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
+ frame.allowFullscreen=true;
  frame.referrerPolicy='strict-origin-when-cross-origin';
  const bug=document.createElement('div');
  bug.className='brand-bug';
@@ -57,11 +56,11 @@ function startNatureScene(){
  head.append(station,live);
  const tag=document.createElement('div');
  tag.style.cssText='position:absolute;z-index:5;right:12px;bottom:48px;background:#07121dcc;color:#fff;border:1px solid #efc56e;border-radius:8px;padding:6px 10px;font-size:11px;pointer-events:none';
- tag.textContent='پخش تصویری طبیعت · آگهینو';
+ tag.textContent='ویدیو 4K طبیعت · آگهینو';
  $('player').replaceChildren(frame,head,bug,tag);
- $('nowTitle').textContent='پخش زنده منظره طبیعت';
- $('nowDescription').textContent='ویدیوی منظره به‌صورت خودکار و بی‌صدا پخش می‌شود و لوگوی آگهینو روی تصویر ثابت است.';
- $('musicState').textContent='شبکه بازار اکنون در حال پخش ویدیوی منظره طبیعت است. پخش خودکار در موبایل به‌صورت بی‌صدا انجام می‌شود.';
+ $('nowTitle').textContent='پخش منظره 4K طبیعت';
+ $('nowDescription').textContent='ویدیوی انتخابی شما از آپارات در شبکه بازار نمایش داده می‌شود.';
+ $('musicState').textContent='ویدیوی طبیعت از آپارات داخل شبکه بازار قرار گرفته است. پخش خودکار بی‌صدا درخواست می‌شود؛ اگر مرورگر یا آپارات آن را مسدود کند، یک‌بار روی دکمه پخش ویدیو بزنید.';
 }
 function startMainVideo(v){
  if(adTickerTimer)clearInterval(adTickerTimer);
