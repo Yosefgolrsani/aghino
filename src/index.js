@@ -226,6 +226,38 @@ export default {
           return json({ ok: true, items: rows.results || [] });
         }
 
+        const editListingMatch = url.pathname.match(/^\/api\/me\/listings\/([^/]+)$/);
+        if (editListingMatch && request.method === "PATCH") {
+          const auth = await authenticatedProfile(request, env);
+          if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+          const parsed = await readJson(request);
+          if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+          const body = parsed.value;
+          const category = cleanText(body.category, 60);
+          const title = cleanText(body.title, 100);
+          const description = cleanText(body.description, 3000);
+          const province = cleanText(body.province, 80);
+          const city = cleanText(body.city, 80);
+          const pricing = validPrice(body, ["fixed", "negotiable", "free", "contact"]);
+          if (!category || title.length < 4 || description.length < 10) {
+            return json({ ok: false, error: "required_fields_invalid" }, 400);
+          }
+          if (pricing.error) return json({ ok: false, error: pricing.error }, 400);
+          const result = await env.DB.prepare(
+            `UPDATE listings
+             SET category = ?, title = ?, description = ?, price = ?, price_type = ?,
+                 province = ?, city = ?, status = 'pending',
+                 updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now')
+             WHERE id = ? AND seller_id = ?`
+          ).bind(category, title, description, pricing.price, pricing.priceType,
+            province || null, city || null, editListingMatch[1], auth.profile.id).run();
+          if (!result.meta?.changes) return json({ ok: false, error: "listing_not_found" }, 404);
+          const item = await env.DB.prepare(
+            "SELECT id, category, title, status, updated_at FROM listings WHERE id = ? AND seller_id = ?"
+          ).bind(editListingMatch[1], auth.profile.id).first();
+          return json({ ok: true, item, message: "listing_updated_for_review" });
+        }
+
         if (url.pathname === "/api/me/domain-listings" && request.method === "GET") {
           const auth = await authenticatedProfile(request, env);
           if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
