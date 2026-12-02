@@ -449,6 +449,53 @@ export default {
           }
         }
 
+        if (url.pathname.startsWith('/api/playlist')) {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS playlist_tracks (id TEXT PRIMARY KEY, title TEXT NOT NULL, artist TEXT NOT NULL, audio_url TEXT NOT NULL, sort_order INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'published', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          if (url.pathname === '/api/playlist' && request.method === 'GET') {
+            const rows = await env.DB.prepare("SELECT id,title,artist,audio_url,sort_order FROM playlist_tracks WHERE status='published' ORDER BY sort_order ASC, created_at ASC LIMIT 200").all();
+            return json({ok:true,items:rows.results||[]});
+          }
+          if (url.pathname === '/api/playlist/admin' && request.method === 'GET') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ok:false,error:admin.error},admin.status);
+            const rows = await env.DB.prepare("SELECT id,title,artist,audio_url,sort_order,status,created_at FROM playlist_tracks ORDER BY sort_order ASC,created_at ASC LIMIT 300").all();
+            return json({ok:true,items:rows.results||[]});
+          }
+          if (url.pathname === '/api/playlist/admin' && request.method === 'POST') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ok:false,error:admin.error},admin.status);
+            const parsed = await readJson(request);
+            if (parsed.error) return json({ok:false,error:parsed.error},parsed.status);
+            const body = parsed.value;
+            const title = cleanText(body.title,120);
+            const artist = cleanText(body.artist,100);
+            const audioUrl = cleanText(body.audio_url,1000);
+            const sortOrder = boundedInt(body.sort_order,0,0,10000);
+            if (title.length < 2 || artist.length < 2 || !audioUrl) return json({ok:false,error:'required_fields_invalid'},400);
+            let audioPath = '';
+            if (audioUrl.startsWith('/media/')) {
+              audioPath = audioUrl;
+            } else {
+              let parsedAudio;
+              try { parsedAudio = new URL(audioUrl); } catch { return json({ok:false,error:'audio_url_invalid'},400); }
+              if (parsedAudio.protocol !== 'https:' || !/\.(mp3|m4a|aac|ogg|wav|mp4)$/i.test(parsedAudio.pathname)) return json({ok:false,error:'audio_url_must_be_direct_media'},400);
+              audioPath = parsedAudio.toString();
+            }
+            if (audioPath.startsWith('/media/') && !/\.(mp3|m4a|aac|ogg|wav|mp4)(\?.*)?$/i.test(audioPath)) return json({ok:false,error:'audio_url_must_be_direct_media'},400);
+            const id = cleanText(body.id,80) || crypto.randomUUID();
+            await env.DB.prepare("INSERT INTO playlist_tracks (id,title,artist,audio_url,sort_order,status) VALUES (?,?,?,?,?,'published') ON CONFLICT(id) DO UPDATE SET title=excluded.title,artist=excluded.artist,audio_url=excluded.audio_url,sort_order=excluded.sort_order,status='published'").bind(id,title,artist,audioPath,sortOrder).run();
+            return json({ok:true,id,message:'playlist_track_saved'},201);
+          }
+          if (url.pathname === '/api/playlist/admin' && request.method === 'DELETE') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ok:false,error:admin.error},admin.status);
+            const id = cleanText(url.searchParams.get('id'),80);
+            if (!id) return json({ok:false,error:'track_id_required'},400);
+            await env.DB.prepare("DELETE FROM playlist_tracks WHERE id=?").bind(id).run();
+            return json({ok:true});
+          }
+        }
+
         if (url.pathname === '/api/news' || url.pathname === '/api/admin/news') {
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS news_posts (id TEXT PRIMARY KEY, title TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, summary TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', author_email TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), published_at TEXT)").run();
           if (url.pathname === '/api/news' && request.method === 'GET') {
