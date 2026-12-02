@@ -25,7 +25,7 @@ body.embed-mode{background:#0d1d2b}body.embed-mode .top,body.embed-mode .hero,bo
 <div><div style="font-size:clamp(19px,3vw,30px);font-weight:800;color:#f3c76e;text-align:center">نبض بازار ایران</div><div class="market-board" id="marketBoard"><div class="rate-tile"><div class="rate-name">در حال دریافت قیمت‌ها</div><div class="rate-price">•••</div><div class="rate-change">لطفاً صبر کنید</div></div></div></div>
 <div class="broadcast-foot"><span id="marketUpdated">منبع داده در حال اتصال…</span><span>دلار · طلا · سکه · مسکن</span></div>
 </div></div><aside class="now"><h2 id="nowTitle">شبکه زنده بازار</h2><p id="nowDescription">پخش تصویری قیمت‌های بازار ایران و جهان؛ قیمت‌ها هر ۱۰ دقیقه از منبع داده دریافت می‌شوند. برای شنیدن موسیقی دکمه پخش را لمس کن.</p>
-<div class="market-controls"><button id="musicButton" type="button">▶ پخش موزیک زمینه</button><button class="secondary" id="refreshMarket" type="button">↻ تازه‌سازی قیمت‌ها</button><button class="secondary" id="fullscreenButton" type="button">⛶ تمام‌صفحه</button></div><div class="music-state" id="musicState">برای شنیدن موسیقی، دکمه پخش را لمس کن.</div><p class="market-note">قیمت‌ها صرفاً جهت اطلاع‌رسانی هستند و ممکن است با تأخیر منبع نمایش داده شوند؛ مبنای خریدوفروش قرار نده.</p></aside></section>
+<div class="market-controls"><button id="musicButton" type="button">▶ پخش پلی‌لیست خوانندگان</button><button class="secondary" id="refreshMarket" type="button">↻ تازه‌سازی قیمت‌ها</button><button class="secondary" id="fullscreenButton" type="button">⛶ تمام‌صفحه</button></div><div class="music-state" id="musicState">برای شروع پلی‌لیست، دکمه پخش را لمس کن. پخش از ویدیوهای رسمی یوتیوب انجام می‌شود.</div><p class="market-note">قیمت‌ها صرفاً جهت اطلاع‌رسانی هستند و ممکن است با تأخیر منبع نمایش داده شوند؛ مبنای خریدوفروش قرار نده.</p></aside></section>
 <div class="market-ticker"><span id="marketTicker">شبکه بازار آگهینو · قیمت دلار، طلا و سکه · در حال دریافت داده‌ها…</span></div>
 <section class="section"><h2>تابلوی قیمت بازار</h2><div class="market-data-grid" id="marketDataGrid"><div class="empty">در حال دریافت قیمت‌ها…</div></div></section>
 <section class="section" id="productVideoSection"><h2>ویدیوهای معرفی محصولات</h2><div id="videoGrid" class="grid"><div class="empty">در حال دریافت برنامه‌های شبکه بازار...</div></div></section>
@@ -65,30 +65,29 @@ async function refreshMarket(){
  }catch(e){$('marketUpdated').textContent='اتصال به منبع قیمت برقرار نشد؛ برای دیدن آخرین قیمت‌ها دوباره تلاش کن.'}
 }
 refreshMarket();setInterval(refreshMarket,10*60*1000);$('refreshMarket').addEventListener('click',refreshMarket);
-let audioContext=null,oscillators=[],musicOn=false,musicTimer=null,musicMaster=null;
-function startAmbient(){
- const AC=window.AudioContext||window.webkitAudioContext;
- if(!AC){$('musicState').textContent='پخش موسیقی در این مرورگر پشتیبانی نمی‌شود.';return}
- audioContext=audioContext||new AC();audioContext.resume();
- musicMaster=audioContext.createGain();musicMaster.gain.value=.025;musicMaster.connect(audioContext.destination);
- const notes=[196,246.94,293.66,246.94,174.61,220,261.63,220,164.81,196,246.94,196];let step=0;
- function note(){
-  const now=audioContext.currentTime;
-  [1,1.5,2].forEach((ratio,i)=>{
-   const o=audioContext.createOscillator(),g=audioContext.createGain();
-   o.type=i===0?'sine':'triangle';o.frequency.value=notes[step%notes.length]*ratio;
-   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(i===0?.22:.055,now+.25);g.gain.linearRampToValueAtTime(0,now+2.25);
-   o.connect(g);g.connect(musicMaster);o.start(now);o.stop(now+2.3);oscillators.push(o);
-  });step++;
- }
- note();musicTimer=setInterval(note,2100);musicOn=true;
- $('musicButton').textContent='Ⅱ توقف موزیک';$('musicState').textContent='موسیقی بی‌کلام اختصاصی شبکه بازار در حال پخش است.';
+const musicTracks=[
+ {id:'cDNDVtoJhik',title:'بهت قول میدم',artist:'محسن یگانه'},
+ {id:'8KE52dkWDUc',title:'تو خوب',artist:'محسن یگانه'},
+ {id:'1gNi3V3E9zU',title:'مثل تو',artist:'مجید رضوی'}
+];
+let musicStarted=false;
+function startMusicPlaylist(){
+ const first=musicTracks[0];
+ const queue=musicTracks.slice(1).map(x=>x.id).join(',');
+ const frame=document.createElement('iframe');
+ frame.src='https://www.youtube.com/embed/'+first.id+'?autoplay=1&playsinline=1&rel=0&listType=playlist&playlist='+queue;
+ frame.title='پلی‌لیست موسیقی ایرانی آگهینو';
+ frame.allow='autoplay; encrypted-media; picture-in-picture; web-share';
+ frame.allowFullscreen=true;
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ $('player').replaceChildren(frame);
+ $('nowTitle').textContent='پلی‌لیست موسیقی ایرانی آگهینو';
+ $('nowDescription').textContent='در حال پخش: '+first.artist+' — '+first.title+'؛ برای رفتن به آهنگ بعدی از کنترل‌های پخش‌کننده استفاده کن.';
+ $('musicButton').textContent='↻ شروع دوباره پلی‌لیست';
+ $('musicState').textContent='پخش‌کننده رسمی YouTube؛ آهنگ‌های بعدی در صف پخش قرار دارند.';
+ musicStarted=true;
 }
-function stopAmbient(){
- if(musicTimer)clearInterval(musicTimer);if(musicMaster&&audioContext){musicMaster.gain.setTargetAtTime(0,audioContext.currentTime,.08)}
- oscillators=[];musicOn=false;$('musicButton').textContent='▶ پخش موزیک زمینه';$('musicState').textContent='موزیک متوقف شد.';
-}
-$('musicButton').addEventListener('click',()=>musicOn?stopAmbient():startAmbient());
+$('musicButton').addEventListener('click',startMusicPlaylist);
 $('fullscreenButton').addEventListener('click',()=>{const el=$('player');if(!document.fullscreenElement){el.requestFullscreen?.()}else{document.exitFullscreen?.()}});
 
 load();
