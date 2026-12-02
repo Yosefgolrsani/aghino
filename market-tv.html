@@ -19,11 +19,11 @@ body.embed-mode{background:#0d1d2b}body.embed-mode .top,body.embed-mode .hero,bo
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand">آگهی<span>نو</span> <small style="font-size:12px;color:#d4e0e8;font-weight:500">/ شبکه بازار</small></div><a href="/">← بازگشت به آگهینو</a></header>
-<section class="hero"><span class="live"><i class="dot"></i> شبکه معرفی محصولات</span><h1>شبکه بازار آگهینو</h1><p>قیمت دلار، طلا، سکه، ارز و بازارهای جهانی را در قالب یک شبکه تلویزیونی تصویری دنبال کن.</p></section>
+<section class="hero"><span class="live"><i class="dot"></i> شبکه معرفی محصولات</span><h1>شبکه بازار آگهینو</h1><p>قیمت دلار، طلا، سکه، ارز و شاخص بازار مسکن را در قالب یک شبکه تلویزیونی تصویری دنبال کن.</p></section>
 <section class="layout"><div class="screen"><div id="player" class="player market-screen">
 <div class="broadcast-head"><span class="station">آگهینو · MARKET TV</span><span class="brand-bug"><b>آگهی<span>نو</span></b><small>شبکه بازار</small></span><span class="onair">● پخش بازار</span></div>
 <div><div style="font-size:clamp(19px,3vw,30px);font-weight:800;color:#f3c76e;text-align:center">نبض بازار ایران</div><div class="market-board" id="marketBoard"><div class="rate-tile"><div class="rate-name">در حال دریافت قیمت‌ها</div><div class="rate-price">•••</div><div class="rate-change">لطفاً صبر کنید</div></div></div></div>
-<div class="broadcast-foot"><span id="marketUpdated">منبع داده در حال اتصال…</span><span>دلار · طلا · سکه · ارز</span></div>
+<div class="broadcast-foot"><span id="marketUpdated">منبع داده در حال اتصال…</span><span>دلار · طلا · سکه · مسکن</span></div>
 </div></div><aside class="now"><h2 id="nowTitle">شبکه زنده بازار</h2><p id="nowDescription">پخش تصویری قیمت‌های بازار ایران و جهان؛ قیمت‌ها هر ۱۰ دقیقه از منبع داده دریافت می‌شوند. برای شنیدن موسیقی دکمه پخش را لمس کن.</p>
 <div class="market-controls"><button id="musicButton" type="button">▶ پخش موزیک زمینه</button><button class="secondary" id="refreshMarket" type="button">↻ تازه‌سازی قیمت‌ها</button><button class="secondary" id="fullscreenButton" type="button">⛶ تمام‌صفحه</button></div><div class="music-state" id="musicState">برای شنیدن موسیقی، دکمه پخش را لمس کن.</div><p class="market-note">قیمت‌ها صرفاً جهت اطلاع‌رسانی هستند و ممکن است با تأخیر منبع نمایش داده شوند؛ مبنای خریدوفروش قرار نده.</p></aside></section>
 <div class="market-ticker"><span id="marketTicker">شبکه بازار آگهینو · قیمت دلار، طلا و سکه · در حال دریافت داده‌ها…</span></div>
@@ -49,7 +49,7 @@ function drawMarket(items){
  const tile=x=>'<div class="rate-tile"><div class="rate-name">'+marketNames[x.id]+'</div><div class="rate-price">'+priceText(x)+'</div><div class="rate-change '+(Number(x.change_pct)<0?'down':'')+'">'+changeText(x)+'</div></div>';
  $('marketBoard').innerHTML=chosen.slice(0,3).map(tile).join('')||'<div class="rate-tile">قیمت‌ها فعلاً در دسترس نیستند.</div>';
  $('marketDataGrid').innerHTML=chosen.map(x=>'<div class="market-data-card"><b>'+marketNames[x.id]+'</b><strong>'+priceText(x)+'</strong><small>تغییر ۲۴ ساعته: '+changeText(x)+' · '+(x.stale?'احتمالاً قدیمی':'وضعیت: تازه')+'</small></div>').join('')||'<div class="empty">اطلاعات قیمت دریافت نشد.</div>';
- $('marketTicker').textContent=chosen.map(x=>marketNames[x.id]+' : '+priceText(x)+' ('+changeText(x)+')').join('　　◆　　')+'　　◆　　شبکه بازار آگهینو';
+ $('marketTicker').textContent=chosen.map(x=>marketNames[x.id]+' : '+priceText(x)+' ('+changeText(x)+')').join('　　◆　　')+'　　◆　　مسکن تهران: میانگین قیمت پیشنهادی هر متر مربع ۲۹۶ میلیون تومان (گزارش ۲ آذر ۱۴۰۵؛ قیمت آگهی، نه معامله قطعی)　　◆　　شبکه بازار آگهینو';
  const times=chosen.map(x=>x.updated_utc).filter(Boolean).sort();
  const stamp=times[times.length-1]||'';
  $('marketUpdated').textContent=(stamp?'آخرین زمان ثبت قیمت: '+new Date(stamp+'Z').toLocaleString('fa-IR'):'زمان ثبت قیمت در دسترس نیست')+' · منبع: NerkhAra';
