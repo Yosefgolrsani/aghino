@@ -13,14 +13,15 @@
 <nav class="tabs"><button class="btn tab active" data-kind="listings">آگهی‌ها</button><button class="btn tab" data-kind="domains">دامنه‌ها</button><button class="btn tab" data-kind="sims">سیم‌کارت‌ها</button><button class="btn tab" data-kind="published">آگهی‌های منتشرشده</button></nav>
 <div class="status" id="status">در حال بررسی دسترسی مدیر...</div><section id="items"></section>
 </main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
 <script>
+if(!window.supabase||!window.supabase.createClient){document.getElementById('status').textContent='کتابخانه ورود بارگذاری نشد؛ اتصال اینترنت یا فیلترشکن را بررسی و صفحه را دوباره باز کن.';throw new Error('Supabase library unavailable')}
 const client=window.supabase.createClient('https://oeqvdsrqqktizfqifllq.supabase.co','sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm');
 let kind='listings';
 const statusBox=document.getElementById('status'),itemsBox=document.getElementById('items');
 document.getElementById('homeBtn').onclick=()=>location.href='/';document.getElementById('contentAdminBtn').onclick=()=>location.href='/admin-content.html';
 function message(t){statusBox.textContent=t}
-async function token(){const {data:{session}}=await client.auth.getSession();if(!session){message('برای ورود به مدیریت، ابتدا در سایت آگهینو وارد حساب مدیر شو.');return null}return session.access_token}
+async function token(){const result=await Promise.race([client.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('بررسی ورود بیش از ۱۲ ثانیه طول کشید؛ اتصال به سرویس ورود برقرار نشد. صفحه را دوباره باز کن.')),12000))]);const {data:{session}}=result;if(!session){message('برای ورود به مدیریت، ابتدا در سایت آگهینو وارد حساب مدیر شو.');return null}return session.access_token}
 async function api(path,options={}){const access=await token();if(!access)throw new Error('ابتدا وارد حساب مدیر شو.');const res=await fetch(path,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+access}});const data=await res.json().catch(()=>({}));if(!res.ok){if(data.error==='admin_forbidden')throw new Error('این حساب اجازه مدیریت آگهی‌ها را ندارد.');if(data.error==='invalid_session')throw new Error('نشست ورود منقضی شده؛ دوباره وارد شو.');throw new Error('خطا در دریافت اطلاعات یا ثبت تصمیم مدیر.')}return data}
 function el(tag,cls,txt){const node=document.createElement(tag);if(cls)node.className=cls;if(txt!==undefined)node.textContent=txt;return node}
 function priceText(item){if(item.price_type==='negotiable')return 'قیمت: توافقی';if(item.price_type==='contact')return 'قیمت: تماس بگیرید';if(item.price_type==='free')return 'رایگان';return item.price==null?'قیمت ثبت نشده':'قیمت: '+Number(item.price).toLocaleString('fa-IR')+' تومان'}
