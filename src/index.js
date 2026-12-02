@@ -427,11 +427,11 @@ export default {
             const host = parsedUrl.hostname.toLowerCase();
             let embedUrl = '';
             if (host === 'youtu.be' || host === 'youtube.com' || host.endsWith('.youtube.com')) {
-              const videoId = host === 'youtu.be' ? parsedUrl.pathname.split('/').filter(Boolean)[0] : (parsedUrl.searchParams.get('v') || parsedUrl.pathname.match(/\\/(?:embed|shorts)\\/([A-Za-z0-9_-]+)/)?.[1]);
+              const videoId = host === 'youtu.be' ? parsedUrl.pathname.split('/').filter(Boolean)[0] : (parsedUrl.searchParams.get('v') || parsedUrl.pathname.match(/\/(?:embed|shorts)\/([A-Za-z0-9_-]+)/)?.[1]);
               if (!videoId || !/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) return json({ok:false,error:'video_url_invalid'},400);
               embedUrl = 'https://www.youtube-nocookie.com/embed/' + videoId;
             } else if (host === 'aparat.com' || host.endsWith('.aparat.com')) {
-              const match = parsedUrl.pathname.match(/\\/v\\/([A-Za-z0-9_-]+)/);
+              const match = parsedUrl.pathname.match(/\/v\/([A-Za-z0-9_-]+)/);
               if (!match) return json({ok:false,error:'video_url_invalid'},400);
               embedUrl = 'https://www.aparat.com/video/video/embed/videohash/' + match[1] + '/vt/frame';
             } else return json({ok:false,error:'video_provider_not_supported'},400);
