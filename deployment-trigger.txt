@@ -10,3 +10,5 @@ Deploy animated Market TV with live price board and original ambient music.
 Deploy NerkhAra live market broadcast, Aghino station logo, fullscreen and original ambient music.
 
 Deploy embedded Aghino Market TV broadcast on homepage.
+
+Ensure homepage index and launch pages both embed Market TV broadcast.
