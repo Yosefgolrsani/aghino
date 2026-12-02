@@ -130,3 +130,16 @@ CREATE INDEX IF NOT EXISTS idx_news_status_published ON news_posts(status, publi
 CREATE INDEX IF NOT EXISTS idx_support_user_created ON support_tickets(user_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_support_status_created ON support_tickets(status, created_at);
 CREATE INDEX IF NOT EXISTS idx_support_messages_ticket ON support_messages(ticket_id, created_at);
+
+CREATE TABLE IF NOT EXISTS market_tv_videos (
+  id TEXT PRIMARY KEY,
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  category TEXT NOT NULL,
+  video_url TEXT NOT NULL,
+  embed_url TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'draft',
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_market_tv_status_created ON market_tv_videos(status, created_at);
