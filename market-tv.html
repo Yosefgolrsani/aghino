@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#142d42">
-<meta name="description" content="شبکه بازار آگهینو؛ معرفی ویدیویی کالاها و محصولات.">
+<meta name="description" content="شبکه بازار آگهینو؛ پخش تصویری آنلاین قیمت دلار، طلا، سکه و بازارهای جهانی.">
 <title>شبکه بازار | آگهینو</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -13,18 +13,18 @@
 .market-screen{position:relative;min-height:290px;aspect-ratio:16/9;overflow:hidden;padding:18px;background:radial-gradient(circle at 75% 30%,#31546b 0,#142d42 40%,#07121d 100%);display:flex;flex-direction:column;justify-content:space-between}
 .market-screen:before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,transparent 0 70px,#ffffff08 72px 74px);animation:marketSweep 18s linear infinite}
 @keyframes marketSweep{to{transform:translateX(120px)}}
-.broadcast-head,.broadcast-foot,.market-board{position:relative;z-index:1}.broadcast-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.station{font-weight:800;color:#f2c56b;letter-spacing:.3px}.onair{background:#d52e36;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:800}.market-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.rate-tile{background:#ffffff12;border:1px solid #ffffff25;border-radius:12px;padding:10px;text-align:center;backdrop-filter:blur(4px)}.rate-name{font-size:12px;color:#c6d6e1}.rate-price{font-size:clamp(15px,2.4vw,23px);font-weight:800;color:#fff;margin:5px 0;direction:ltr}.rate-change{font-size:11px;color:#83dfad}.rate-change.down{color:#ff9b9b}.broadcast-foot{display:flex;justify-content:space-between;gap:8px;color:#b8c8d3;font-size:10px}.market-ticker{overflow:hidden;background:#efb84f;color:#142d42;font-weight:800;padding:9px 0;white-space:nowrap;margin-top:12px;border-radius:8px}.market-ticker span{display:inline-block;padding-right:100%;animation:tickerMove 32s linear infinite}@keyframes tickerMove{to{transform:translateX(100%)}}.market-controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.market-controls button{border:0;border-radius:9px;padding:9px 13px;background:#efb84f;color:#142d42;font-family:inherit;font-weight:800}.market-controls button.secondary{background:#29465b;color:#fff}.market-note{font-size:11px;color:#c1ced8;line-height:1.9;margin-top:8px}.market-data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.market-data-card{background:#152b3c;border:1px solid #ffffff20;border-radius:14px;padding:14px}.market-data-card b{display:block;color:#f0c46b;font-size:13px}.market-data-card strong{display:block;font-size:19px;margin:6px 0;direction:ltr;text-align:right}.market-data-card small{color:#bdcbd5}.music-state{font-size:11px;color:#c1ced8}
+.broadcast-head,.broadcast-foot,.market-board{position:relative;z-index:1}.brand-bug{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;background:#07121dcc;border:1px solid #efc56e;border-radius:10px;padding:4px 12px;box-shadow:0 3px 14px #0008}.brand-bug b{font-size:17px;color:#fff}.brand-bug b span{color:#efc56e}.brand-bug small{font-size:9px;color:#efc56e}.station{padding-left:92px}.broadcast-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.station{font-weight:800;color:#f2c56b;letter-spacing:.3px}.onair{background:#d52e36;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:800}.market-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.rate-tile{background:#ffffff12;border:1px solid #ffffff25;border-radius:12px;padding:10px;text-align:center;backdrop-filter:blur(4px)}.rate-name{font-size:12px;color:#c6d6e1}.rate-price{font-size:clamp(15px,2.4vw,23px);font-weight:800;color:#fff;margin:5px 0;direction:ltr}.rate-change{font-size:11px;color:#83dfad}.rate-change.down{color:#ff9b9b}.broadcast-foot{display:flex;justify-content:space-between;gap:8px;color:#b8c8d3;font-size:10px}.market-ticker{overflow:hidden;background:#efb84f;color:#142d42;font-weight:800;padding:9px 0;white-space:nowrap;margin-top:12px;border-radius:8px}.market-ticker span{display:inline-block;padding-right:100%;animation:tickerMove 32s linear infinite}@keyframes tickerMove{to{transform:translateX(100%)}}.market-controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.market-controls button{border:0;border-radius:9px;padding:9px 13px;background:#efb84f;color:#142d42;font-family:inherit;font-weight:800}.market-controls button.secondary{background:#29465b;color:#fff}.market-note{font-size:11px;color:#c1ced8;line-height:1.9;margin-top:8px}.market-data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.market-data-card{background:#152b3c;border:1px solid #ffffff20;border-radius:14px;padding:14px}.market-data-card b{display:block;color:#f0c46b;font-size:13px}.market-data-card strong{display:block;font-size:19px;margin:6px 0;direction:ltr;text-align:right}.market-data-card small{color:#bdcbd5}.music-state{font-size:11px;color:#c1ced8}
 @media(max-width:600px){.market-board{grid-template-columns:repeat(2,1fr)}.market-screen{min-height:300px;aspect-ratio:auto}.market-data-grid{grid-template-columns:repeat(2,1fr)}}
 </style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand">آگهی<span>نو</span> <small style="font-size:12px;color:#d4e0e8;font-weight:500">/ شبکه بازار</small></div><a href="/">← بازگشت به آگهینو</a></header>
-<section class="hero"><span class="live"><i class="dot"></i> شبکه معرفی محصولات</span><h1>شبکه بازار آگهینو</h1><p>محصولات، کالاها و خدمات را در قالب ویدیو ببین و با ویژگی‌هایشان آشنا شو.</p></section>
+<section class="hero"><span class="live"><i class="dot"></i> شبکه معرفی محصولات</span><h1>شبکه بازار آگهینو</h1><p>قیمت دلار، طلا، سکه، ارز و بازارهای جهانی را در قالب یک شبکه تلویزیونی تصویری دنبال کن.</p></section>
 <section class="layout"><div class="screen"><div id="player" class="player market-screen">
-<div class="broadcast-head"><span class="station">آگهینو · MARKET TV</span><span class="onair">● پخش بازار</span></div>
+<div class="broadcast-head"><span class="station">آگهینو · MARKET TV</span><span class="brand-bug"><b>آگهی<span>نو</span></b><small>شبکه بازار</small></span><span class="onair">● پخش بازار</span></div>
 <div><div style="font-size:clamp(19px,3vw,30px);font-weight:800;color:#f3c76e;text-align:center">نبض بازار ایران</div><div class="market-board" id="marketBoard"><div class="rate-tile"><div class="rate-name">در حال دریافت قیمت‌ها</div><div class="rate-price">•••</div><div class="rate-change">لطفاً صبر کنید</div></div></div></div>
 <div class="broadcast-foot"><span id="marketUpdated">منبع داده در حال اتصال…</span><span>دلار · طلا · سکه · ارز</span></div>
-</div></div><aside class="now"><h2 id="nowTitle">شبکه زنده بازار</h2><p id="nowDescription">نمایش قیمت‌های بازار به‌صورت تصویری و متحرک. اطلاعات از منبع آنلاین دریافت می‌شود و با توجه به زمان به‌روزرسانی منبع تغییر می‌کند.</p>
-<div class="market-controls"><button id="musicButton" type="button">▶ پخش موزیک زمینه</button><button class="secondary" id="refreshMarket" type="button">↻ تازه‌سازی قیمت‌ها</button></div><div class="music-state" id="musicState">برای شنیدن موسیقی، دکمه پخش را لمس کن.</div><p class="market-note">قیمت‌ها صرفاً جهت اطلاع‌رسانی هستند و ممکن است با تأخیر منبع نمایش داده شوند؛ مبنای خریدوفروش قرار نده.</p></aside></section>
+</div></div><aside class="now"><h2 id="nowTitle">شبکه زنده بازار</h2><p id="nowDescription">پخش تصویری قیمت‌های بازار ایران و جهان؛ قیمت‌ها هر ۱۰ دقیقه از منبع داده دریافت می‌شوند. برای شنیدن موسیقی دکمه پخش را لمس کن.</p>
+<div class="market-controls"><button id="musicButton" type="button">▶ پخش موزیک زمینه</button><button class="secondary" id="refreshMarket" type="button">↻ تازه‌سازی قیمت‌ها</button><button class="secondary" id="fullscreenButton" type="button">⛶ تمام‌صفحه</button></div><div class="music-state" id="musicState">برای شنیدن موسیقی، دکمه پخش را لمس کن.</div><p class="market-note">قیمت‌ها صرفاً جهت اطلاع‌رسانی هستند و ممکن است با تأخیر منبع نمایش داده شوند؛ مبنای خریدوفروش قرار نده.</p></aside></section>
 <div class="market-ticker"><span id="marketTicker">شبکه بازار آگهینو · قیمت دلار، طلا و سکه · در حال دریافت داده‌ها…</span></div>
 <section class="section"><h2>تابلوی قیمت بازار</h2><div class="market-data-grid" id="marketDataGrid"><div class="empty">در حال دریافت قیمت‌ها…</div></div></section>
 <section class="section"><h2>ویدیوهای معرفی محصولات</h2><div id="videoGrid" class="grid"><div class="empty">در حال دریافت برنامه‌های شبکه بازار...</div></div></section>
@@ -35,23 +35,59 @@ const $=id=>document.getElementById(id);
 function playVideo(v){const frame=document.createElement('iframe');frame.src=v.embed_url;frame.title=v.title;frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';$('player').replaceChildren(frame);$('nowTitle').textContent=v.title;$('nowDescription').textContent=v.description}
 function render(items){const grid=$('videoGrid');grid.replaceChildren();if(!items.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='هنوز ویدیوی معرفی محصولی منتشر نشده است. به‌زودی برنامه‌های شبکه بازار در اینجا پخش می‌شوند.';grid.append(empty);return}items.forEach((v,i)=>{const card=document.createElement('article');card.className='card';card.tabIndex=0;card.setAttribute('role','button');const thumb=document.createElement('div');thumb.className='thumb';thumb.textContent='▶';const body=document.createElement('div');body.className='body';const h=document.createElement('h3');h.textContent=v.title;const p=document.createElement('p');p.textContent=v.description;const meta=document.createElement('div');meta.className='meta';meta.textContent=v.category;body.append(h,p,meta);card.append(thumb,body);card.addEventListener('click',()=>playVideo(v));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();playVideo(v)}});grid.append(card);if(i===0)playVideo(v)})}
 async function load(){try{const r=await fetch('/api/market-tv');const d=await r.json();if(!r.ok||!d.ok)throw Error();render(Array.isArray(d.items)?d.items:[])}catch(e){$('videoGrid').textContent='دریافت ویدیوها با مشکل روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.'}}
-const marketUrl='https://raw.githubusercontent.com/iran-market/iran-market.github.io/main/data/popular.json';
-const marketSymbols=['USD_IRR_FREE','EUR_IRR_FREE','GBP_IRR_FREE','GOLD_18K_IRR','COIN_EMAMI_IRR','USDT_IRR'];
-const marketNames={USD_IRR_FREE:'دلار آزاد',EUR_IRR_FREE:'یورو',GBP_IRR_FREE:'پوند',GOLD_18K_IRR:'طلای ۱۸ عیار (گرم)',COIN_EMAMI_IRR:'سکه امامی',USDT_IRR:'تتر'};
-const money=n=>Number(n).toLocaleString('fa-IR');
-function drawMarket(items,meta){
- const chosen=marketSymbols.map(s=>items.find(x=>x.symbol===s)).filter(Boolean);
- $('marketBoard').innerHTML=chosen.slice(0,3).map(x=>'<div class="rate-tile"><div class="rate-name">'+marketNames[x.symbol]+'</div><div class="rate-price">'+money(x.price)+' تومان</div><div class="rate-change '+(Number(x.change_pct)<0?'down':'')+'">'+(Number(x.change_pct)>0?'▲ ':Number(x.change_pct)<0?'▼ ':'')+money(Math.abs(Number(x.change_pct)||0))+'٪</div></div>').join('');
- $('marketDataGrid').innerHTML=chosen.map(x=>'<div class="market-data-card"><b>'+marketNames[x.symbol]+'</b><strong>'+money(x.price)+' تومان</strong><small>تغییر: '+(Number(x.change_pct)>0?'+':'')+Number(x.change_pct||0).toLocaleString('fa-IR')+'٪ · '+(x.stale?'داده قدیمی':'داده معتبر منبع')+'</small></div>').join('');
- $('marketTicker').textContent=chosen.map(x=>marketNames[x.symbol]+' : '+money(x.price)+' تومان').join('　　◆　　')+'　　◆　　شبکه بازار آگهینو';
- const stamp=meta?.published_at||chosen[0]?.timestamp_tehran||'نامشخص';
- $('marketUpdated').textContent='آخرین انتشار داده: '+new Date(stamp).toLocaleString('fa-IR')+' · منبع: '+(meta?.source||'Iran Market Data');
+const marketUrl='https://nerkhara.com/api/v1/latest.json';
+const marketSymbols=['usd','eur','gold-18k','coin-emami','xau','usdt','brent','btc'];
+const marketNames={usd:'دلار آزاد',eur:'یورو', 'gold-18k':'طلای ۱۸ عیار · گرم','coin-emami':'سکه امامی',xau:'اونس جهانی طلا',usdt:'تتر',brent:'نفت برنت',btc:'بیت‌کوین'};
+const money=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
+const unitLabel=u=>u==='IRT'?'تومان':u==='USD'?'دلار':u==='USDT'?'تتر':u||'';
+function drawMarket(items){
+ const chosen=marketSymbols.map(id=>items.find(x=>x.id===id)).filter(x=>x&&Number.isFinite(Number(x.price)));
+ const priceText=x=>money(x.price)+' '+unitLabel(x.unit);
+ const changeText=x=>x.change_pct==null?'بدون تغییر ثبت‌شده':(Number(x.change_pct)>0?'▲ ':Number(x.change_pct)<0?'▼ ':'')+money(Math.abs(Number(x.change_pct)))+'٪';
+ const tile=x=>'<div class="rate-tile"><div class="rate-name">'+marketNames[x.id]+'</div><div class="rate-price">'+priceText(x)+'</div><div class="rate-change '+(Number(x.change_pct)<0?'down':'')+'">'+changeText(x)+'</div></div>';
+ $('marketBoard').innerHTML=chosen.slice(0,3).map(tile).join('')||'<div class="rate-tile">قیمت‌ها فعلاً در دسترس نیستند.</div>';
+ $('marketDataGrid').innerHTML=chosen.map(x=>'<div class="market-data-card"><b>'+marketNames[x.id]+'</b><strong>'+priceText(x)+'</strong><small>تغییر ۲۴ ساعته: '+changeText(x)+' · '+(x.stale?'احتمالاً قدیمی':'وضعیت: تازه')+'</small></div>').join('')||'<div class="empty">اطلاعات قیمت دریافت نشد.</div>';
+ $('marketTicker').textContent=chosen.map(x=>marketNames[x.id]+' : '+priceText(x)+' ('+changeText(x)+')').join('　　◆　　')+'　　◆　　شبکه بازار آگهینو';
+ const times=chosen.map(x=>x.updated_utc).filter(Boolean).sort();
+ const stamp=times[times.length-1]||'';
+ $('marketUpdated').textContent=(stamp?'آخرین زمان ثبت قیمت: '+new Date(stamp+'Z').toLocaleString('fa-IR'):'زمان ثبت قیمت در دسترس نیست')+' · منبع: NerkhAra';
 }
-async function refreshMarket(){try{$('marketUpdated').textContent='در حال دریافت داده‌های بازار…';const r=await fetch(marketUrl,{cache:'no-store'});if(!r.ok)throw Error('خطا در دریافت منبع قیمت');const d=await r.json();if(!Array.isArray(d.data))throw Error('ساختار داده معتبر نیست');drawMarket(d.data,d.meta||{});}catch(e){$('marketUpdated').textContent='اتصال به منبع قیمت برقرار نشد؛ بعداً دوباره تلاش کن.'}}
-refreshMarket();setInterval(refreshMarket,5*60*1000);$('refreshMarket').addEventListener('click',refreshMarket);
-let audioContext=null,oscillators=[],musicOn=false,musicTimer=null;
-function startAmbient(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC){$('musicState').textContent='پخش موسیقی در این مرورگر پشتیبانی نمی‌شود.';return}audioContext=audioContext||new AC();audioContext.resume();const master=audioContext.createGain();master.gain.value=.035;master.connect(audioContext.destination);const notes=[196,246.94,293.66,246.94,174.61,220,261.63,220];let step=0;function note(){oscillators.forEach(o=>{try{o.stop()}catch(_){}});oscillators=[];[1,1.5,2].forEach((ratio,i)=>{const o=audioContext.createOscillator(),g=audioContext.createGain();o.type=i===0?'sine':'triangle';o.frequency.value=notes[step%notes.length]*ratio;g.gain.value=i===0?.34:.09;o.connect(g);g.connect(master);o.start();o.stop(audioContext.currentTime+1.65);oscillators.push(o)});step++}note();musicTimer=setInterval(note,1700);musicOn=true;$('musicButton').textContent='Ⅱ توقف موزیک';$('musicState').textContent='موسیقی بی‌کلام اختصاصی شبکه بازار در حال پخش است.'}
-function stopAmbient(){if(musicTimer)clearInterval(musicTimer);oscillators.forEach(o=>{try{o.stop()}catch(_){}});oscillators=[];musicOn=false;$('musicButton').textContent='▶ پخش موزیک زمینه';$('musicState').textContent='موزیک متوقف شد.'}
+async function refreshMarket(){
+ try{
+  $('marketUpdated').textContent='در حال دریافت قیمت‌های آنلاین بازار…';
+  const r=await fetch(marketUrl,{cache:'no-store'});
+  if(!r.ok)throw Error('خطا در دریافت منبع قیمت');
+  const d=await r.json();
+  if(!Array.isArray(d.items))throw Error('ساختار داده معتبر نیست');
+  drawMarket(d.items);
+ }catch(e){$('marketUpdated').textContent='اتصال به منبع قیمت برقرار نشد؛ برای دیدن آخرین قیمت‌ها دوباره تلاش کن.'}
+}
+refreshMarket();setInterval(refreshMarket,10*60*1000);$('refreshMarket').addEventListener('click',refreshMarket);
+let audioContext=null,oscillators=[],musicOn=false,musicTimer=null,musicMaster=null;
+function startAmbient(){
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC){$('musicState').textContent='پخش موسیقی در این مرورگر پشتیبانی نمی‌شود.';return}
+ audioContext=audioContext||new AC();audioContext.resume();
+ musicMaster=audioContext.createGain();musicMaster.gain.value=.025;musicMaster.connect(audioContext.destination);
+ const notes=[196,246.94,293.66,246.94,174.61,220,261.63,220,164.81,196,246.94,196];let step=0;
+ function note(){
+  const now=audioContext.currentTime;
+  [1,1.5,2].forEach((ratio,i)=>{
+   const o=audioContext.createOscillator(),g=audioContext.createGain();
+   o.type=i===0?'sine':'triangle';o.frequency.value=notes[step%notes.length]*ratio;
+   g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(i===0?.22:.055,now+.25);g.gain.linearRampToValueAtTime(0,now+2.25);
+   o.connect(g);g.connect(musicMaster);o.start(now);o.stop(now+2.3);oscillators.push(o);
+  });step++;
+ }
+ note();musicTimer=setInterval(note,2100);musicOn=true;
+ $('musicButton').textContent='Ⅱ توقف موزیک';$('musicState').textContent='موسیقی بی‌کلام اختصاصی شبکه بازار در حال پخش است.';
+}
+function stopAmbient(){
+ if(musicTimer)clearInterval(musicTimer);if(musicMaster&&audioContext){musicMaster.gain.setTargetAtTime(0,audioContext.currentTime,.08)}
+ oscillators=[];musicOn=false;$('musicButton').textContent='▶ پخش موزیک زمینه';$('musicState').textContent='موزیک متوقف شد.';
+}
 $('musicButton').addEventListener('click',()=>musicOn?stopAmbient():startAmbient());
+$('fullscreenButton').addEventListener('click',()=>{const el=$('player');if(!document.fullscreenElement){el.requestFullscreen?.()}else{document.exitFullscreen?.()}});
+
 load();
 </script></body></html>
