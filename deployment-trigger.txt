@@ -1,1 +1,1 @@
-Admin JavaScript syntax fix 1796219641846
+Admin auth script alignment 1796220362499
