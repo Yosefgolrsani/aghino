@@ -418,6 +418,61 @@ export default {
         }
 
 
+        if (url.pathname.startsWith('/api/aghino-tv')) {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS aghino_tv_programs (id TEXT PRIMARY KEY, title TEXT NOT NULL, channel TEXT NOT NULL, video_url TEXT NOT NULL, embed_url TEXT NOT NULL, description TEXT, status TEXT NOT NULL DEFAULT 'draft', sort_order INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          if (url.pathname === '/api/aghino-tv' && request.method === 'GET') {
+            const rows = await env.DB.prepare("SELECT id,title,channel,video_url,embed_url,description,sort_order,created_at FROM aghino_tv_programs WHERE status='published' ORDER BY sort_order ASC,created_at DESC LIMIT 200").all();
+            return json({ok:true,items:rows.results||[]});
+          }
+          if (url.pathname === '/api/aghino-tv/admin' && request.method === 'GET') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ok:false,error:admin.error},admin.status);
+            const rows = await env.DB.prepare("SELECT id,title,channel,video_url,description,status,sort_order,created_at FROM aghino_tv_programs ORDER BY sort_order ASC,created_at DESC LIMIT 300").all();
+            return json({ok:true,items:rows.results||[]});
+          }
+          if (url.pathname === '/api/aghino-tv/admin' && request.method === 'POST') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ok:false,error:admin.error},admin.status);
+            const parsed = await readJson(request);
+            if (parsed.error) return json({ok:false,error:parsed.error},parsed.status);
+            const body = parsed.value;
+            const title = cleanText(body.title,120);
+            const description = cleanText(body.description,500);
+            const channel = cleanText(body.channel,24);
+            const videoUrl = cleanText(body.video_url,1000);
+            const sortOrder = boundedInt(body.sort_order,0,0,10000);
+            const status = body.status === 'published' ? 'published' : 'draft';
+            if (title.length < 2 || !['movie','series','documentary'].includes(channel) || !videoUrl) return json({ok:false,error:'required_fields_invalid'},400);
+            let parsedUrl;
+            try { parsedUrl = new URL(videoUrl); } catch { return json({ok:false,error:'video_url_invalid'},400); }
+            if (parsedUrl.protocol !== 'https:') return json({ok:false,error:'video_url_invalid'},400);
+            const host = parsedUrl.hostname.toLowerCase();
+            let embedUrl = '';
+            if (host === 'youtu.be' || host === 'youtube.com' || host.endsWith('.youtube.com')) {
+              const videoId = host === 'youtu.be' ? parsedUrl.pathname.split('/').filter(Boolean)[0] : (parsedUrl.searchParams.get('v') || parsedUrl.pathname.match(/\/(?:embed|shorts)\/([A-Za-z0-9_-]+)/)?.[1]);
+              if (!videoId || !/^[A-Za-z0-9_-]{6,20}$/.test(videoId)) return json({ok:false,error:'video_url_invalid'},400);
+              embedUrl = 'https://www.youtube-nocookie.com/embed/' + videoId;
+            } else if (host === 'aparat.com' || host.endsWith('.aparat.com')) {
+              const match = parsedUrl.pathname.match(/\/v\/([A-Za-z0-9_-]+)/);
+              if (!match) return json({ok:false,error:'video_url_invalid'},400);
+              embedUrl = 'https://www.aparat.com/video/video/embed/videohash/' + match[1] + '/vt/frame';
+            } else if (/\.(mp4|webm)(\?|#|$)/i.test(parsedUrl.pathname+parsedUrl.search)) {
+              embedUrl = videoUrl;
+            } else return json({ok:false,error:'video_provider_not_supported'},400);
+            const id = cleanText(body.id,80) || crypto.randomUUID();
+            await env.DB.prepare("INSERT INTO aghino_tv_programs (id,title,channel,video_url,embed_url,description,status,sort_order) VALUES (?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET title=excluded.title,channel=excluded.channel,video_url=excluded.video_url,embed_url=excluded.embed_url,description=excluded.description,status=excluded.status,sort_order=excluded.sort_order,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now')").bind(id,title,channel,videoUrl,embedUrl,description,status,sortOrder).run();
+            return json({ok:true,id,message:'aghino_tv_program_saved'},201);
+          }
+          if (url.pathname === '/api/aghino-tv/admin' && request.method === 'DELETE') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ok:false,error:admin.error},admin.status);
+            const id = cleanText(url.searchParams.get('id'),80);
+            if (!id) return json({ok:false,error:'program_id_required'},400);
+            await env.DB.prepare("DELETE FROM aghino_tv_programs WHERE id=?").bind(id).run();
+            return json({ok:true});
+          }
+        }
+
         if (url.pathname.startsWith('/api/market-tv')) {
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS market_tv_videos (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL, video_url TEXT NOT NULL, embed_url TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
           if (url.pathname === '/api/market-tv' && request.method === 'GET') {
