@@ -16,7 +16,7 @@
 <div class="wrap">
 <header class="top">
  <a class="brand" href="/">آگهی<span>نو</span> TV</a>
- <nav class="toplinks"><a href="/">صفحه اصلی</a><a href="/market-tv.html">شبکه بازار</a><a href="#channels">شبکه‌ها</a><a href="#manage">مدیریت فهرست پخش</a></nav>
+ <nav class="toplinks"><a href="/">صفحه اصلی</a><a href="/market-tv.html">شبکه بازار</a><a href="#channels">شبکه‌ها</a><a href="/admin-content.html">مدیریت</a></nav>
  <a class="market-link" href="/market-tv.html">📈 شبکه بازار</a>
 </header>
 <section class="hero"><div class="eyebrow">تلویزیون اینترنتی آگهینو</div><h1>آگهینو TV؛ سرگرمی در یک قاب</h1><p>سینما، سریال، مستند و شبکه بازار؛ برنامه موردنظرت را انتخاب کن و در قاب تلویزیون آگهینو ببین.</p></section>
@@ -39,7 +39,7 @@
  </div>
 </section>
 <section class="section"><div class="section-head"><div><h2 id="listTitle">برنامه‌های آماده پخش</h2><p>برنامه‌ها با انتخاب شما در قاب اصلی باز می‌شوند</p></div></div><div class="playlist" id="playlist"><div class="empty">هنوز فیلم یا سریالی به فهرست این دستگاه اضافه نشده است. برای افزودن ویدیو، بخش مدیریت فهرست پخش را باز کن.</div></div></section>
-<section class="section manage" id="manage"><div class="section-head"><div><h2>مدیریت فهرست پخش</h2><p>افزودن ویدیوهای دارای مجوز پخش به این مرورگر</p></div></div>
+<section class="section manage" id="manage"><div class="section-head"><div><h2>مدیریت برنامه‌ها</h2><p>مدیریت مرکزی فقط برای مدیر آگهینو</p></div><a class="goldbtn" href="/aghino-tv-admin.html">ورود به مدیریت آگهینو TV</a></div>
  <p>نشانی مستقیم فایل ویدیویی MP4/WebM یا لینک ویدیوی YouTube/Aparat را وارد کن. این فهرست فعلاً فقط در همین مرورگر و همین دستگاه ذخیره می‌شود و برای انتشار عمومی برنامه‌ها باید بعداً به پنل مدیریت و پایگاه داده آگهینو متصل شود.</p>
  <form id="addForm" class="formgrid">
   <div><label for="programTitle">نام فیلم یا برنامه</label><input id="programTitle" required maxlength="90" placeholder="مثلاً مستند طبیعت"></div>
@@ -58,8 +58,8 @@ const KEY='aghino_tv_local_playlist_v1';
 const labels={movie:'سینما آگهینو',series:'سریال آگهینو',documentary:'مستند و طبیعت'};
 let programs=[];
 const $=id=>document.getElementById(id);
-function loadPrograms(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');programs=Array.isArray(x)?x.filter(v=>v&&typeof v.url==='string'&&typeof v.title==='string'):[]}catch(e){programs=[]}renderPrograms();updateSaved()}
-function savePrograms(){localStorage.setItem(KEY,JSON.stringify(programs));updateSaved()}
+async function loadPrograms(){try{const r=await fetch('/api/aghino-tv');const d=await r.json();if(!r.ok)throw Error('خطا در دریافت فهرست برنامه‌ها');programs=(d.items||[]).map(v=>({id:v.id,title:v.title,channel:v.channel,url:v.video_url,description:v.description||'',embed_url:v.embed_url}));renderPrograms();updateSaved();$('playStatus').textContent=programs.length?'برنامه‌های منتشرشده دریافت شدند.':'هنوز برنامه‌ای توسط مدیریت منتشر نشده است.'}catch(e){programs=[];renderPrograms();$('playStatus').textContent='دریافت برنامه‌ها ناموفق بود؛ دوباره صفحه را تازه‌سازی کن.'}}
+function savePrograms(){updateSaved()}
 function updateSaved(){$('savedInfo').textContent='تعداد برنامه‌های ذخیره‌شده در این دستگاه: '+new Intl.NumberFormat('fa-IR').format(programs.length)}
 function safeUrl(raw){try{const u=new URL(raw);return ['https:'].includes(u.protocol)?u:null}catch(e){return null}}
 function renderPrograms(channel){const items=programs.filter(p=>!channel||p.channel===channel);const box=$('playlist');box.replaceChildren();if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='برای این شبکه هنوز برنامه‌ای در فهرست این دستگاه ثبت نشده است. از بخش مدیریت فهرست پخش، ویدیوی مجاز اضافه کن.';box.append(e);return}items.forEach(p=>{const card=document.createElement('article');card.className='program';const poster=document.createElement('div');poster.className='poster';poster.textContent=p.channel==='movie'?'🎬':p.channel==='series'?'📺':'🌿';const info=document.createElement('div');const title=document.createElement('b');title.textContent=p.title;const desc=document.createElement('small');desc.textContent=p.description||labels[p.channel];const play=document.createElement('button');play.type='button';play.textContent='▶ پخش برنامه';play.addEventListener('click',()=>playProgram(p));info.append(title,desc,play);card.append(poster,info);box.append(card)})}
