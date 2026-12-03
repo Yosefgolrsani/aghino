@@ -15,19 +15,28 @@ header{background:var(--navy);color:white;padding:18px 0 54px}.top{display:flex;
 .quick-links{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:30px 0}.quick-link{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:15px;color:var(--ink);text-decoration:none;min-width:0}.quick-link>span{font-size:23px}.quick-link strong{font-size:14px}.quick-link small{color:var(--muted);font-size:11px;flex:1}.quick-link>b{color:#986a12}.quick-link:hover{border-color:var(--gold);transform:translateY(-2px)}.info-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;scroll-margin-top:20px}.info-icon{font-size:25px}.info-panel h2{font-size:19px;margin:10px 0}.info-panel p{font-size:13px;line-height:2;color:#536273}.info-panel a{color:#986a12;text-decoration:none;font-weight:700;font-size:13px}.info-muted{background:#f6f8fa;border-radius:10px;padding:10px;color:#718096!important}.info-panel input,.info-panel select,.info-panel textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;margin:4px 0 8px;font:inherit}.news-entry{padding:10px 0;border-bottom:1px solid var(--line)}.news-entry:last-child{border-bottom:0}.news-entry h3{font-size:14px;margin:0 0 5px}.news-entry p{margin:0;font-size:12px}.support-ticket{padding:8px 0;border-bottom:1px solid var(--line);font-size:12px;line-height:1.9}@media(max-width:850px){.quick-links{grid-template-columns:1fr}}@media(max-width:850px){.categories{grid-template-columns:repeat(4,1fr)}.listings{grid-template-columns:repeat(2,1fr)}.nav{gap:12px}.trust{grid-template-columns:1fr}.domain-cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){.wrap{width:min(100% - 22px,1160px)}header{padding-bottom:38px}.top{flex-wrap:wrap}.brand{font-size:25px}.nav{order:3;width:100%;justify-content:space-between;font-size:12px}.hero{padding-top:38px}.searchbox{grid-template-columns:1fr;gap:4px}.searchbox select{border-right:0;border-top:1px solid var(--line)}.searchbox .btn{width:100%}.section-head{align-items:start;flex-direction:column}.categories{gap:8px}.cat{padding:13px 4px}.cat b{font-size:11px}.listings{gap:9px}.photo{height:115px}.listing-body{padding:10px}.listing h3{font-size:12px}.cta{align-items:flex-start;flex-direction:column}.cta .btn{width:100%}.domain-intro{align-items:flex-start;flex-direction:column}.domain-search{grid-template-columns:1fr}.domain-search button{width:100%}.domain-cards{grid-template-columns:1fr}.domain-market{padding:16px}}
 
-/* Embedded Market TV on the homepage */
-.home-market-tv{margin:28px 0 34px;background:linear-gradient(135deg,#102638,#1d4058);border:1px solid #d6a64b;border-radius:20px;padding:18px;box-shadow:0 12px 30px #10263818}
-.home-market-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:#fff}
-.home-market-head h2{font-size:20px;margin:0}.home-market-head p{font-size:12px;color:#d4e0e8;margin:5px 0 0}
-.home-market-head a{color:#142d42;background:#efb84f;text-decoration:none;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:800;white-space:nowrap}
-.home-market-frame{display:block;width:100%;height:430px;border:0;border-radius:14px;background:#0d1d2b}
-@media(max-width:600px){.home-market-tv{padding:12px;margin:22px 0}.home-market-head{align-items:flex-start;flex-direction:column}.home-market-frame{height:390px}}
+
+/* Aghino visual refresh: modern marketplace */
+:root{--navy:#173c35;--navy2:#24584d;--gold:#d9a441;--ink:#202b28;--muted:#77837e;--bg:#f4f3ee;--line:#e5e6df;--white:#fff;--green:#16845b}
+body{background:#f4f3ee;color:#202b28}
+header{background:linear-gradient(125deg,#102f2a 0%,#1c5145 58%,#2d6956 100%);padding:16px 0 62px;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;width:430px;height:430px;border:1px solid #ffffff18;border-radius:50%;left:-170px;top:-230px;box-shadow:0 0 0 45px #ffffff08,0 0 0 95px #ffffff06;pointer-events:none}
+.top,.hero{position:relative;z-index:1}.brand{font-size:30px;letter-spacing:-1.2px}.brand span{color:#f0c66f}.nav{gap:18px}.nav a{transition:color .2s}.nav a:hover{color:#f0c66f}
+.hero{padding:62px 0 20px;max-width:790px}.eyebrow{display:inline-block;background:#ffffff14;border:1px solid #ffffff25;border-radius:30px;padding:6px 13px;color:#f0c66f}.hero h1{font-size:clamp(34px,5.5vw,56px);line-height:1.5;letter-spacing:-1px}.hero p{font-size:15px;max-width:620px}
+.searchbox{border-radius:18px;padding:8px;box-shadow:0 22px 48px #061d1738}.searchbox input,.searchbox select{padding:14px}.btn{border-radius:12px;transition:transform .2s,filter .2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.04)}.btn-gold{background:#edbd5d;color:#20382f}
+main{padding-top:38px}.section-head h2{font-size:23px;letter-spacing:-.4px}.section-head p{font-size:13px}
+.cat{border:1px solid #e5e6df;border-radius:18px;padding:20px 9px;box-shadow:0 5px 18px #233b3010;transition:transform .2s,box-shadow .2s,border-color .2s}.cat:hover{transform:translateY(-4px);border-color:#d9a441;box-shadow:0 12px 24px #233b3017}.cat .emoji{font-size:30px}.cat b{font-size:13px;color:#30443c}
+.trust article,.listing,.quick-link,.info-panel,.domain-market{border-radius:18px;box-shadow:0 5px 18px #233b300b}.trust article{padding:20px}.trust .emoji{background:#edf3ee;border-radius:13px;padding:10px}.listing{overflow:hidden;transition:transform .2s,box-shadow .2s}.listing:hover{transform:translateY(-4px);box-shadow:0 14px 28px #233b3018;border-color:#d9a441}.photo{background:linear-gradient(135deg,#e7eee8,#f5e8c9)}.listing-body{padding:16px}.listing h3{font-size:14px;line-height:1.8}.price{color:#1b5948;font-size:16px}
+.quick-links{gap:14px}.quick-link{padding:18px;border-radius:16px;transition:transform .2s,box-shadow .2s}.quick-link:hover{transform:translateY(-3px);box-shadow:0 12px 24px #233b3015;border-color:#d9a441}.quick-link>span{background:#edf3ee;border-radius:12px;padding:9px}.quick-link>b{color:#b17d22}
+.cta{background:linear-gradient(120deg,#163d35,#28614f);border-radius:22px;padding:32px;box-shadow:0 14px 30px #173c351b}.cta h2{font-size:23px}.notice{line-height:2;background:#fff;border:1px solid var(--line);border-radius:13px;padding:12px 15px}
+footer{background:#102b26}
+@media(max-width:560px){header{padding-bottom:42px}.hero{padding-top:42px}.hero h1{font-size:34px}.searchbox{border-radius:15px}.cat{padding:14px 4px}.quick-links{gap:9px}.quick-link{padding:13px}.cta{padding:22px}}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
-  <div class="top"><div class="brand">آگهی<span>نو</span></div><nav class="nav"><a href="#categories">دسته‌بندی‌ها</a><a href="#listings">آگهی‌ها</a><a href="/market-tv.html">شبکه بازار</a><a href="/aghino-tv.html">آگهینو TV</a><a href="/about.html">درباره آگهینو</a><a href="/news.html">اتاق خبر</a><a href="/support.html">پشتیبانی</a></nav><button id="authOpenBtn" class="btn btn-light" onclick="openAuth()">ورود / ثبت‌نام</button><button class="btn btn-gold" onclick="openListingForm()">＋ ثبت رایگان آگهی</button></div>
+  <div class="top"><div class="brand">آگهی<span>نو</span></div><nav class="nav"><a href="#categories">دسته‌بندی‌ها</a><a href="#listings">آگهی‌ها</a><a href="/aghino-tv.html">آگهینو TV</a><a href="/about.html">درباره آگهینو</a><a href="/news.html">اتاق خبر</a><a href="/support.html">پشتیبانی</a></nav><button id="authOpenBtn" class="btn btn-light" onclick="openAuth()">ورود / ثبت‌نام</button><button class="btn btn-gold" onclick="openListingForm()">＋ ثبت رایگان آگهی</button></div>
   <section class="hero"><div class="eyebrow">بازار هوشمند ایران</div><h1>هر چیزی که می‌خواهی،<br>اینجا پیدایش می‌کنی.</h1><p>خرید، فروش و پیدا کردن خدمات در سراسر ایران؛ ساده، سریع و با تجربه‌ای بهتر.</p>
    <div class="searchbox"><input id="q" type="search" placeholder="مثلاً: آپارتمان، گوشی، خودرو، خدمات..."><select id="city"><option value="">همه شهرها</option><option>تهران</option><option>کرج</option><option>مشهد</option><option>اصفهان</option><option>شیراز</option><option>تبریز</option></select><button class="btn btn-gold" onclick="filterAds()">جست‌وجو</button></div>
   </section>
@@ -40,13 +49,7 @@ header{background:var(--navy);color:white;padding:18px 0 54px}.top{display:flex;
   </div>
  </section>
 
-<section class="home-market-tv" aria-label="پخش شبکه بازار آگهینو">
- <div class="home-market-head"><div><h2>📺 شبکه بازار آگهینو</h2><p>تابلوی آنلاین دلار، طلا، سکه و بازارهای جهانی؛ همین‌جا در صفحه اصلی</p></div><a href="/market-tv.html">مشاهده شبکه کامل ←</a></div>
- <iframe class="home-market-frame" src="/market-tv.html?embed=1" title="پخش شبکه بازار آگهینو" loading="lazy" allow="autoplay; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-</section>
-
 <section class="quick-links" aria-label="اطلاعات آگهینو">
- <a class="quick-link" href="/market-tv.html"><span>📺</span><strong>شبکه بازار</strong><small>معرفی ویدیویی محصولات</small><b>←</b></a>
  <a class="quick-link" href="/aghino-tv.html"><span>🎬</span><strong>آگهینو TV</strong><small>سینما، سریال و مستند</small><b>←</b></a>
  <a class="quick-link" href="/about.html"><span>✦</span><strong>درباره آگهینو</strong><small>آشنایی با اهداف و خدمات ما</small><b>←</b></a>
  <a class="quick-link" href="/news.html"><span>📰</span><strong>اتاق خبر</strong><small>خبرها و اطلاعیه‌های آگهینو</small><b>←</b></a>
