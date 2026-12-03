@@ -107,7 +107,7 @@ const apiItems=Array.isArray(d.items)?d.items:[];
 const hashes=new Set(defaults.map(v=>v.embed_url.split('/videohash/')[1]?.split('/')[0]));
 const extras=apiItems.filter(v=>!hashes.has(String(v.embed_url||'').split('/videohash/')[1]?.split('/')[0]));
 render([...defaults,...extras])}catch(e){$('videoGrid').textContent='دریافت ویدیوها با مشکل روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.'}}
-const marketUrl='/api/market-prices';
+const marketUrl='https://nerkhara.com/api/v1/latest.json';
 const marketSymbols=['usd','eur','gold-18k','coin-emami','xau','usdt','brent','btc'];
 const marketNames={usd:'دلار آزاد',eur:'یورو', 'gold-18k':'طلای ۱۸ عیار · گرم','coin-emami':'سکه امامی',xau:'اونس جهانی طلا',usdt:'تتر',brent:'نفت برنت',btc:'بیت‌کوین'};
 const money=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
@@ -137,7 +137,7 @@ async function refreshMarket(){
   const d=await r.json();
   if(!r.ok||!d.ok||!Array.isArray(d.items))throw Error('ساختار داده معتبر نیست');
   drawMarket(d.items);
- }catch(e){$('marketUpdated').textContent='اتصال به منبع قیمت برقرار نشد؛ برای دیدن آخرین قیمت‌ها دوباره تلاش کن.'}
+ }catch(e){const msg='دریافت قیمت‌ها ناموفق بود؛ اتصال یا منبع داده را بررسی کنید.';$('marketUpdated').textContent=msg;$('marketBoard').innerHTML='<div class="rate-tile"><div class="rate-name">خطا در دریافت داده</div><div class="rate-price">—</div><div class="rate-change">برای تلاش دوباره، تازه‌سازی را بزنید</div></div>';$('marketDataGrid').innerHTML='<div class="empty">'+msg+'</div>';$('marketTicker').textContent='شبکه بازار آگهینو · '+msg;const tvTicker=$('tvTickerText');if(tvTicker)tvTicker.textContent=$('marketTicker').textContent;}
 }
 refreshMarket();setInterval(refreshMarket,10*60*1000);$('refreshMarket').addEventListener('click',refreshMarket);
 $('fullscreenButton').addEventListener('click',async()=>{const el=$('player');try{if(!document.fullscreenElement){if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}else if(document.exitFullscreen)await document.exitFullscreen()}catch(e){$('musicState').textContent='تمام‌صفحه در این مرورگر پشتیبانی نشد.'}});
