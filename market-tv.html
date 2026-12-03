@@ -19,7 +19,7 @@
 .playlist-panel{background:#152b3c;border:1px solid #ffffff20;border-radius:16px;padding:16px}.playlist-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid #ffffff18}.playlist-row:last-child{border-bottom:0}.playlist-row strong{display:block;font-size:14px}.playlist-row small{color:#bdcbd5}.playlist-row button,.playlist-main-button{border:0;border-radius:9px;padding:9px 13px;background:#efb84f;color:#142d42;font:700 12px Vazirmatn,Tahoma,sans-serif}.playlist-main-button{margin-bottom:12px}.playlist-audio{position:absolute;z-index:3;left:4%;right:4%;bottom:52px;width:92%;height:42px}.track-label{position:absolute;z-index:5;top:62px;right:14px;background:#07121ddd;border:1px solid #efc56e;color:#fff;border-radius:8px;padding:7px 11px;font-size:12px}.playlist-empty{color:#c1ced8;line-height:2;font-size:13px}</style></head>
 <body><main class="wrap">
 <header class="top"><div class="brand">آگهی<span>نو</span> <small style="font-size:12px;color:#d4e0e8;font-weight:500">/ شبکه بازار</small></div><a href="/">← بازگشت به آگهینو</a></header>
-<section class="hero"><span class="live"><i class="dot"></i> شبکه معرفی محصولات</span><h1>شبکه بازار آگهینو</h1><p>قیمت دلار، طلا، سکه، ارز و شاخص بازار مسکن را در قالب یک شبکه تلویزیونی تصویری دنبال کن.</p></section>
+<section class="hero"><span class="live"><i class="dot"></i> شبکه معرفی محصولات</span><h1>شبکه بازار آگهینو</h1><p>تصاویر بازار تهران همراه با زیرنویس متحرک قیمت دلار، طلا، سکه و بازار مسکن.</p></section>
 <section class="layout"><div class="screen"><div id="player" class="player market-screen">
 <div class="broadcast-head"><span class="station">آگهینو · MARKET TV</span><span class="brand-bug"><b>آگهی<span>نو</span></b><small>شبکه بازار</small></span><span class="onair">● پخش بازار</span></div>
 <div><div style="font-size:clamp(19px,3vw,30px);font-weight:800;color:#f3c76e;text-align:center">نبض بازار ایران</div><div class="market-board" id="marketBoard"><div class="rate-tile"><div class="rate-name">در حال دریافت قیمت‌ها</div><div class="rate-price">•••</div><div class="rate-change">لطفاً صبر کنید</div></div></div></div>
@@ -27,8 +27,8 @@
 </div></div><aside class="now"><h2 id="nowTitle">شبکه زنده بازار</h2><p id="nowDescription">پخش تصویری قیمت‌های بازار ایران و جهان؛ قیمت‌ها هر ۱۰ دقیقه از منبع داده دریافت می‌شوند. برای شنیدن موسیقی دکمه پخش را لمس کن.</p>
 <div class="market-controls"><button class="secondary" id="refreshMarket" type="button">↻ تازه‌سازی قیمت‌ها</button><button class="secondary" id="fullscreenButton" type="button">⛶ تمام‌صفحه</button></div><div class="music-state" id="musicState">ویدئوی اول شبکه هنگام بارگذاری به‌صورت خودکار و بی‌صدا شروع می‌شود؛ برای شنیدن صدا یک‌بار روی پخش‌کننده لمس کن. لوگوی آگهینو همیشه روی تصویر می‌ماند.</div><p class="market-note">قیمت‌ها صرفاً جهت اطلاع‌رسانی هستند و ممکن است با تأخیر منبع نمایش داده شوند؛ مبنای خریدوفروش قرار نده.</p></aside></section>
 <div class="market-ticker"><span id="marketTicker">شبکه بازار آگهینو · قیمت دلار، طلا و سکه · در حال دریافت داده‌ها…</span></div>
-<section class="section"><h2>تابلوی قیمت بازار</h2><div class="market-data-grid" id="marketDataGrid"><div class="empty">در حال دریافت قیمت‌ها…</div></div></section>
-<section class="section" id="productVideoSection"><h2>ویدیوهای معرفی محصولات</h2><div id="videoGrid" class="grid"><div class="empty">در حال دریافت برنامه‌های شبکه بازار...</div></div></section>
+
+
 <footer class="foot">شبکه بازار آگهینو · معرفی ویدیویی محصولات <br><a href="/">صفحه اصلی آگهینو</a></footer>
 </main>
 <script>
@@ -106,7 +106,7 @@ async function load(){try{const r=await fetch('/api/market-tv');const d=await r.
 const apiItems=Array.isArray(d.items)?d.items:[];
 const hashes=new Set(defaults.map(v=>v.embed_url.split('/videohash/')[1]?.split('/')[0]));
 const extras=apiItems.filter(v=>!hashes.has(String(v.embed_url||'').split('/videohash/')[1]?.split('/')[0]));
-render([...defaults,...extras])}catch(e){$('videoGrid').textContent='دریافت ویدیوها با مشکل روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.'}}
+startMainVideo(defaults[0])}catch(e){$('videoGrid').textContent='دریافت ویدیوها با مشکل روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.'}}
 const marketUrl='https://nerkhara.com/api/v1/latest.json';
 const marketSymbols=['usd','eur','gold-18k','coin-emami','xau','usdt','brent','btc'];
 const marketNames={usd:'دلار آزاد',eur:'یورو', 'gold-18k':'طلای ۱۸ عیار · گرم','coin-emami':'سکه امامی',xau:'اونس جهانی طلا',usdt:'تتر',brent:'نفت برنت',btc:'بیت‌کوین'};
