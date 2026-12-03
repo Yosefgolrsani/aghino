@@ -17,6 +17,97 @@ function cleanText(value, max) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
 
+
+function htmlEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[ch]));
+}
+function xmlEscape(value) {
+  return htmlEscape(value);
+}
+function newsDate(value) {
+  if (!value) return "تاریخ انتشار نامشخص";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "تاریخ انتشار نامشخص" :
+    new Intl.DateTimeFormat("fa-IR", { dateStyle: "long", timeZone: "Asia/Tehran" }).format(date);
+}
+function newsBodyHtml(value) {
+  return String(value || "").split(/\r?\n/).map(line => line.trim()).filter(Boolean)
+    .map(line => "<p>" + htmlEscape(line) + "</p>").join("\n");
+}
+function newsShell(title, description, canonical, body, extraHead = "") {
+  return `<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#142d42">
+<title>${htmlEscape(title)}</title><meta name="description" content="${htmlEscape(description)}">
+<link rel="canonical" href="https://aghino24.ir${canonical}">
+<meta property="og:site_name" content="آگهینو"><meta property="og:type" content="website">
+<meta property="og:title" content="${htmlEscape(title)}"><meta property="og:description" content="${htmlEscape(description)}">
+<meta property="og:url" content="https://aghino24.ir${canonical}">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#172b3b;font-family:Vazirmatn,Tahoma,sans-serif;line-height:2}
+.wrap{width:min(960px,calc(100% - 28px));margin:24px auto}.head{background:linear-gradient(120deg,#142d42,#254b63);color:#fff;padding:20px 24px;border-radius:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:23px;font-weight:800}.logo span{color:#efb84f}.head a,.back{color:#f2c56b;text-decoration:none;font-size:13px}
+.intro{padding:25px 4px 12px}.eyebrow{color:#9b6c1c;font-weight:800;font-size:12px}.intro h1{font-size:clamp(25px,4vw,36px);line-height:1.6;margin:5px 0}.muted{color:#667787;font-size:14px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.item,.article{background:#fff;border:1px solid #e3e9ee;border-radius:16px;padding:20px;box-shadow:0 6px 22px #152b3c08}
+.item h2{font-size:18px;line-height:1.8;margin:0 0 8px}.item h2 a{color:#172b3b;text-decoration:none}.item p{color:#5d6e7c;font-size:14px;margin:0 0 12px}.date{font-size:12px;color:#8a98a4}.read{display:inline-block;color:#956516;text-decoration:none;font-weight:800;font-size:13px;margin-top:10px}
+.article{padding:clamp(20px,5vw,42px);margin-top:18px}.article h1{font-size:clamp(25px,4vw,38px);line-height:1.7;margin:10px 0}.article .summary{font-size:17px;color:#536777;border-right:3px solid #efb84f;padding-right:14px;margin:18px 0}.article-content{font-size:16px;line-height:2.35;color:#283b4a}.article-content p{margin:0 0 18px}.meta{display:flex;gap:14px;flex-wrap:wrap;color:#778794;font-size:12px;border-bottom:1px solid #e8edf1;padding-bottom:14px}
+.empty{background:#fff;border:1px dashed #cbd5dd;border-radius:16px;padding:25px;text-align:center;color:#647585}.foot{text-align:center;color:#81909c;font-size:12px;padding:28px 0}
+@media(max-width:650px){.list{grid-template-columns:1fr}.head{padding:16px}.item,.article{padding:18px}}
+</style>${extraHead}</head><body><main class="wrap"><header class="head"><div class="logo">آگهی<span>نو</span> <small style="font-size:12px;font-weight:500">| رسانه اقتصادی</small></div><nav><a href="/">شبکه بازار</a>　<a href="/news">اخبار بازار</a></nav></header>${body}<footer class="foot">آگهینو · رسانه اخبار و تحلیل بازار ایران · <a class="back" href="/">بازگشت به شبکه بازار</a></footer></main></body></html>`;
+}
+async function ensureNewsTable(db) {
+  await db.prepare("CREATE TABLE IF NOT EXISTS news_posts (id TEXT PRIMARY KEY, title TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, summary TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', author_email TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), published_at TEXT)").run();
+}
+async function serveNews(request, env, url) {
+  if (!env.DB) return new Response("News database is unavailable", { status: 503 });
+  await ensureNewsTable(env.DB);
+  const path = url.pathname.replace(/\/$/, "") || "/";
+  if (path === "/news" || path === "/news.html") {
+    const rows = await env.DB.prepare("SELECT title,slug,summary,published_at FROM news_posts WHERE status='published' ORDER BY published_at DESC LIMIT 60").all();
+    const items = rows.results || [];
+    const cards = items.length ? items.map(item => `<article class="item"><div class="date">${htmlEscape(newsDate(item.published_at))} · اخبار بازار</div><h2><a href="/news/${encodeURIComponent(item.slug)}">${htmlEscape(item.title)}</a></h2><p>${htmlEscape(item.summary)}</p><a class="read" href="/news/${encodeURIComponent(item.slug)}">مطالعه گزارش ←</a></article>`).join("") : '<div class="empty">هنوز خبری منتشر نشده است. خبرها پس از تأیید تحریریه در این بخش نمایش داده می‌شوند.</div>';
+    const body = `<section class="intro"><div class="eyebrow">AGHINO NEWSROOM</div><h1>اخبار و تحلیل بازار ایران</h1><p class="muted">آخرین گزارش‌ها و تحلیل‌های آگهینو درباره ارز، طلا و سکه، مسکن، خودرو و اقتصاد ایران.</p></section><section class="list">${cards}</section>`;
+    const html = newsShell("اخبار بازار ایران | اتاق خبر آگهینو","آخرین اخبار و تحلیل‌های بازار ارز، طلا، سکه، مسکن، خودرو و اقتصاد ایران در آگهینو.","/news",body);
+    return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=60, s-maxage=120","x-content-type-options":"nosniff"}});
+  }
+  const match = path.match(/^\/news\/([a-z0-9]+(?:-[a-z0-9]+)*)$/i);
+  if (match) {
+    const item = await env.DB.prepare("SELECT title,slug,summary,body,created_at,updated_at,published_at FROM news_posts WHERE slug=? AND status='published' LIMIT 1").bind(match[1]).first();
+    if (!item) return new Response("خبر پیدا نشد", {status:404,headers:{"content-type":"text/plain; charset=utf-8"}});
+    const published = item.published_at || item.created_at;
+    const modified = item.updated_at || published;
+    const canonical = "/news/" + encodeURIComponent(item.slug);
+    const articleSchema = {"@context":"https://schema.org","@type":"NewsArticle","mainEntityOfPage":{"@type":"WebPage","@id":"https://aghino24.ir"+canonical},"headline":item.title,"description":item.summary,"datePublished":published,"dateModified":modified,"author":{"@type":"Organization","name":"تحریریه آگهینو"},"publisher":{"@type":"Organization","name":"آگهینو","url":"https://aghino24.ir"},"inLanguage":"fa-IR"};
+    const schemaTag = '<script type="application/ld+json">'+JSON.stringify(articleSchema).replace(/</g,"\\u003c")+'</script>';
+    const body = `<article class="article"><a class="back" href="/news">← بازگشت به اخبار بازار</a><div class="eyebrow">گزارش و تحلیل آگهینو</div><h1>${htmlEscape(item.title)}</h1><div class="meta"><span>تحریریه آگهینو</span><span>انتشار: ${htmlEscape(newsDate(published))}</span><span>به‌روزرسانی: ${htmlEscape(newsDate(modified))}</span></div><p class="summary">${htmlEscape(item.summary)}</p><div class="article-content">${newsBodyHtml(item.body)}</div><p class="muted">این گزارش برای اطلاع‌رسانی تهیه شده است. در موضوعات مالی، پیش از تصمیم‌گیری قیمت‌ها و اطلاعات را از منابع معتبر بررسی کنید.</p></article>`;
+    const html = newsShell(item.title+" | آگهینو",item.summary,canonical,body,schemaTag);
+    return new Response(html,{headers:{"content-type":"text/html; charset=utf-8","cache-control":"public, max-age=60, s-maxage=120","x-content-type-options":"nosniff"}});
+  }
+  return new Response("Not Found",{status:404});
+}
+async function serveSitemap(env, newsOnly = false) {
+  if (!env.DB) return new Response("Sitemap database is unavailable",{status:503});
+  await ensureNewsTable(env.DB);
+  const rows = newsOnly
+    ? await env.DB.prepare("SELECT title,slug,published_at FROM news_posts WHERE status='published' AND published_at >= datetime('now','-2 days') ORDER BY published_at DESC").all()
+    : await env.DB.prepare("SELECT slug,published_at,updated_at FROM news_posts WHERE status='published' ORDER BY published_at DESC").all();
+  const items = rows.results || [];
+  const urls = newsOnly ? items.map(item => {
+    const date = item.published_at || new Date().toISOString();
+    return `<url><loc>https://aghino24.ir/news/${encodeURIComponent(item.slug)}</loc><news:news><news:publication><news:name>آگهینو</news:name><news:language>fa</news:language></news:publication><news:publication_date>${xmlEscape(date)}</news:publication_date><news:title>${xmlEscape(item.title)}</news:title></news:news></url>`;
+  }).join("") : [
+    '<url><loc>https://aghino24.ir/</loc></url>',
+    '<url><loc>https://aghino24.ir/news</loc></url>',
+    ...items.map(item => `<url><loc>https://aghino24.ir/news/${encodeURIComponent(item.slug)}</loc><lastmod>${xmlEscape(item.updated_at || item.published_at || new Date().toISOString())}</lastmod></url>`)
+  ].join("");
+  const xml = newsOnly
+    ? '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'+urls+'</urlset>'
+    : '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls+'</urlset>';
+  return new Response(xml,{headers:{"content-type":"application/xml; charset=utf-8","cache-control":"public, max-age=300"}});
+}
+
 async function readJson(request, maxBytes = 12000) {
   const contentType = request.headers.get("Content-Type") || "";
   if (!contentType.toLowerCase().includes("application/json")) {
@@ -115,6 +206,23 @@ function validPrice(body, allowedPriceTypes) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+
+
+    if (url.pathname === "/news" || url.pathname === "/news/" || url.pathname === "/news.html" || /^\/news\/[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(url.pathname)) {
+      try { return await serveNews(request, env, url); }
+      catch (error) { return new Response("امکان دریافت اخبار وجود ندارد",{status:503,headers:{"content-type":"text/plain; charset=utf-8"}}); }
+    }
+    if (url.pathname === "/sitemap.xml") {
+      try { return await serveSitemap(env, false); }
+      catch (error) { return new Response("Sitemap unavailable",{status:503}); }
+    }
+    if (url.pathname === "/news-sitemap.xml") {
+      try { return await serveSitemap(env, true); }
+      catch (error) { return new Response("News sitemap unavailable",{status:503}); }
+    }
+    if (url.pathname === "/robots.txt" && request.method === "GET") {
+      return new Response("User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://aghino24.ir/sitemap.xml\nSitemap: https://aghino24.ir/news-sitemap.xml\n",{headers:{"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}});
+    }
 
     // Keep the maintenance page until the official opening time.
     // Preview deployments may show the launch page early with ?launch_test=1.
