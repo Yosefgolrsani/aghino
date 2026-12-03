@@ -43,21 +43,69 @@
 <footer class="foot">© آگهینو · <a href="/">بازگشت به آگهینو</a> · <a href="/market-tv.html">شبکه بازار</a></footer>
 </div>
 <script>
-const KEY='aghino_tv_local_playlist_v1';
 const labels={movie:'سینما آگهینو',series:'سریال آگهینو',documentary:'مستند و طبیعت'};
 let programs=[];
+let activeChannel='';
 const $=id=>document.getElementById(id);
-async function loadPrograms(){try{const r=await fetch('/api/aghino-tv');const d=await r.json();if(!r.ok)throw Error('خطا در دریافت فهرست برنامه‌ها');programs=(d.items||[]).map(v=>({id:v.id,title:v.title,channel:v.channel,url:v.video_url,description:v.description||'',embed_url:v.embed_url}));renderPrograms();updateSaved();$('playStatus').textContent=programs.length?'برنامه‌های منتشرشده دریافت شدند.':'هنوز برنامه‌ای توسط مدیریت منتشر نشده است.'}catch(e){programs=[];renderPrograms();$('playStatus').textContent='دریافت برنامه‌ها ناموفق بود؛ دوباره صفحه را تازه‌سازی کن.'}}
-function savePrograms(){updateSaved()}
-function updateSaved(){$('savedInfo').textContent='تعداد برنامه‌های ذخیره‌شده در این دستگاه: '+new Intl.NumberFormat('fa-IR').format(programs.length)}
-function safeUrl(raw){try{const u=new URL(raw);return ['https:'].includes(u.protocol)?u:null}catch(e){return null}}
-function renderPrograms(channel){const items=programs.filter(p=>!channel||p.channel===channel);const box=$('playlist');box.replaceChildren();if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent='برای این شبکه هنوز برنامه‌ای در فهرست این دستگاه ثبت نشده است. از بخش مدیریت فهرست پخش، ویدیوی مجاز اضافه کن.';box.append(e);return}items.forEach(p=>{const card=document.createElement('article');card.className='program';const poster=document.createElement('div');poster.className='poster';poster.textContent=p.channel==='movie'?'🎬':p.channel==='series'?'📺':'🌿';const info=document.createElement('div');const title=document.createElement('b');title.textContent=p.title;const desc=document.createElement('small');desc.textContent=p.description||labels[p.channel];const play=document.createElement('button');play.type='button';play.textContent='▶ پخش برنامه';play.addEventListener('click',()=>playProgram(p));info.append(title,desc,play);card.append(poster,info);box.append(card)})}
-function embedUrl(url){const u=safeUrl(url);if(!u)return null;const host=u.hostname.toLowerCase();if(host.includes('youtube.com')||host==='youtu.be'){let id=u.searchParams.get('v');if(host==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0];if(!id&&u.pathname.includes('/embed/'))id=u.pathname.split('/embed/')[1].split('/')[0];return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0':null}if(host.includes('aparat.com')){if(u.pathname.includes('/video/video/embed/'))return u.href;const m=u.pathname.match(/\/v\/([\w-]+)/);return m?'https://www.aparat.com/video/video/embed/videohash/'+m[1]+'/vt/frame':null}return null}
-function playProgram(p){const u=safeUrl(p.url);if(!u){$('playStatus').textContent='نشانی ویدیو معتبر نیست.';return}const screen=$('screen');screen.querySelectorAll('video,iframe').forEach(x=>x.remove());const placeholder=$('placeholder');if(placeholder)placeholder.remove();const embed=embedUrl(p.url);if(embed){const frame=document.createElement('iframe');frame.src=embed;frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.title=p.title;screen.append(frame)}else if(/\.(mp4|webm|ogg)(\?|#|$)/i.test(u.pathname+u.search)){const video=document.createElement('video');video.src=u.href;video.controls=true;video.autoplay=true;video.playsInline=true;video.preload='metadata';video.addEventListener('error',()=>$('playStatus').textContent='این فایل پخش نشد؛ لینک مستقیم یا دسترسی میزبان را بررسی کن.');screen.append(video);video.play().catch(()=>{$('playStatus').textContent='برای شروع پخش، دکمه ▶ روی ویدیو را لمس کن.'})}else{$('playStatus').textContent='این لینک از قالب‌های پشتیبانی‌شده نیست. لینک مستقیم MP4/WebM یا YouTube/Aparat وارد کن.';return}$('nowTitle').textContent=p.title;$('nowType').textContent=labels[p.channel]||'آگهینو TV';$('playStatus').textContent='در حال آماده‌سازی پخش: '+p.title;document.querySelectorAll('.channel').forEach(b=>b.classList.toggle('active',b.dataset.channel===p.channel))}
-function selectChannel(name){if(name==='market'){location.href='/market-tv.html';return}document.querySelectorAll('.channel').forEach(b=>b.classList.toggle('active',b.dataset.channel===name));$('listTitle').textContent='برنامه‌های '+labels[name];renderPrograms(name);$('manage').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function safeUrl(raw){try{const u=new URL(raw);return u.protocol==='https:'?u:null}catch(e){return null}}
+function renderPrograms(){
+ const items=programs.filter(p=>!activeChannel||p.channel===activeChannel);
+ const box=$('playlist');box.replaceChildren();
+ if(!items.length){const e=document.createElement('div');e.className='empty';e.textContent=activeChannel?'برای این شبکه هنوز برنامه‌ای منتشر نشده است.':'هنوز برنامه‌ای توسط مدیریت آگهینو منتشر نشده است.';box.append(e);return}
+ items.forEach(p=>{
+  const card=document.createElement('article');card.className='program';
+  const poster=document.createElement('div');poster.className='poster';poster.textContent=p.channel==='movie'?'🎬':p.channel==='series'?'📺':'🌿';
+  const info=document.createElement('div');const title=document.createElement('b');title.textContent=p.title;
+  const desc=document.createElement('small');desc.textContent=p.description||labels[p.channel]||'آگهینو TV';
+  const play=document.createElement('button');play.type='button';play.textContent='▶ پخش برنامه';play.addEventListener('click',()=>playProgram(p));
+  info.append(title,desc,play);card.append(poster,info);box.append(card);
+ });
+}
+async function loadPrograms(){
+ $('playStatus').textContent='در حال دریافت برنامه‌های منتشرشده...';
+ try{
+  const r=await fetch('/api/aghino-tv',{headers:{'Accept':'application/json'},cache:'no-store'});
+  const d=await r.json();
+  if(!r.ok||!d.ok)throw new Error(d.error||'خطا در دریافت فهرست');
+  programs=(Array.isArray(d.items)?d.items:[]).map(v=>({id:v.id,title:v.title,channel:v.channel,url:v.video_url,embed_url:v.embed_url,description:v.description||''}));
+  renderPrograms();
+  $('playStatus').textContent=programs.length?'فهرست برنامه‌های منتشرشده با موفقیت دریافت شد.':'فعلاً برنامه‌ای توسط مدیریت منتشر نشده است.';
+ }catch(e){programs=[];renderPrograms();$('playStatus').textContent='دریافت برنامه‌ها ناموفق بود. اتصال اینترنت را بررسی و صفحه را تازه‌سازی کن.';}
+}
+function embedUrl(p){
+ const saved=safeUrl(p.embed_url||'');if(saved&&saved.hostname.toLowerCase().includes('youtube-nocookie.com'))return saved.href;
+ const u=safeUrl(p.url);if(!u)return null;const host=u.hostname.toLowerCase();
+ if(host==='youtube.com'||host.endsWith('.youtube.com')||host==='youtu.be'){
+  let id=u.searchParams.get('v');if(host==='youtu.be')id=u.pathname.split('/').filter(Boolean)[0];
+  if(!id)id=u.pathname.match(/\/(?:embed|shorts)\/([A-Za-z0-9_-]+)/)?.[1];
+  return id?'https://www.youtube-nocookie.com/embed/'+encodeURIComponent(id)+'?autoplay=1&rel=0':null;
+ }
+ if(host==='aparat.com'||host.endsWith('.aparat.com')){
+  if(u.pathname.includes('/video/video/embed/'))return u.href;
+  const m=u.pathname.match(/\/v\/([\w-]+)/);return m?'https://www.aparat.com/video/video/embed/videohash/'+m[1]+'/vt/frame':null;
+ }
+ return null;
+}
+function playProgram(p){
+ const u=safeUrl(p.url);if(!u){$('playStatus').textContent='نشانی ویدیو معتبر نیست.';return}
+ const screen=$('screen');screen.querySelectorAll('video,iframe').forEach(x=>x.remove());const placeholder=$('placeholder');if(placeholder)placeholder.remove();
+ const embed=embedUrl(p);
+ if(embed){const frame=document.createElement('iframe');frame.src=embed;frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.title=p.title;screen.append(frame);}
+ else if(/\.(mp4|webm)(\?|#|$)/i.test(u.pathname+u.search)){
+  const video=document.createElement('video');video.src=u.href;video.controls=true;video.autoplay=true;video.playsInline=true;video.preload='metadata';
+  video.addEventListener('error',()=>$('playStatus').textContent='این فایل پخش نشد؛ لینک مستقیم و دسترسی میزبان را بررسی کن.');screen.append(video);
+  video.play().catch(()=>$('playStatus').textContent='برای شروع پخش، دکمه ▶ روی ویدیو را لمس کن.');
+ }else{$('playStatus').textContent='قالب این لینک پشتیبانی نمی‌شود؛ لینک MP4، WebM، YouTube یا Aparat را بررسی کن.';return}
+ $('nowTitle').textContent=p.title;$('nowType').textContent=labels[p.channel]||'آگهینو TV';$('playStatus').textContent='در حال آماده‌سازی پخش: '+p.title;
+ document.querySelectorAll('.channel').forEach(b=>b.classList.toggle('active',b.dataset.channel===p.channel));
+}
+function selectChannel(name){
+ if(name==='market'){location.href='/market-tv.html';return}
+ activeChannel=name;$('listTitle').textContent='برنامه‌های '+(labels[name]||'آگهینو TV');renderPrograms();
+ document.querySelectorAll('.channel').forEach(b=>b.classList.toggle('active',b.dataset.channel===name));
+ $('playlist').scrollIntoView({behavior:'smooth',block:'center'});
+}
 document.querySelectorAll('.channel').forEach(b=>b.addEventListener('click',()=>selectChannel(b.dataset.channel)));
-$('addForm').addEventListener('submit',e=>{e.preventDefault();const url=$('programUrl').value.trim();if(!safeUrl(url)){alert('لطفاً یک نشانی HTTPS معتبر وارد کن.');return}const p={id:Date.now().toString(36),title:$('programTitle').value.trim(),channel:$('programChannel').value,url,description:$('programDescription').value.trim()};programs.unshift(p);savePrograms();$('addForm').reset();renderPrograms(p.channel);document.querySelectorAll('.channel').forEach(b=>b.classList.toggle('active',b.dataset.channel===p.channel));$('listTitle').textContent='برنامه‌های '+labels[p.channel];$('playStatus').textContent='برنامه به فهرست همین دستگاه اضافه شد؛ برای پخش، دکمه پخش برنامه را بزن.'});
-$('clearList').addEventListener('click',()=>{if(!confirm('تمام برنامه‌های ذخیره‌شده در این مرورگر پاک شوند؟'))return;programs=[];savePrograms();renderPrograms();$('playStatus').textContent='فهرست این دستگاه پاک شد.'});
 loadPrograms();
 </script>
 </body></html>
