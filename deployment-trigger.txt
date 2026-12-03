@@ -7,3 +7,4 @@ Add eight Aparat videos to Market TV playlist
 Add animated Aghino advertising ticker overlay
 Rotate Aghino TV advertising messages
 Fix mobile fullscreen subtitle overlay 1796230287992
+Aghino TV static pages and central playlist API deployment 2026-12-03T09:00Z
