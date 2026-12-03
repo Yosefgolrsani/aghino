@@ -292,7 +292,7 @@ export default {
       catch (error) { return new Response("News sitemap unavailable",{status:503}); }
     }
     if (url.pathname === "/robots.txt" && request.method === "GET") {
-      return new Response("User-agent: *\nAllow: /\nDisallow: /api/\nSitemap: https://aghino24.ir/sitemap.xml\nSitemap: https://aghino24.ir/news-sitemap.xml\n",{headers:{"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}});
+      return new Response("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin-content.html\nSitemap: https://aghino24.ir/sitemap.xml\nSitemap: https://aghino24.ir/news-sitemap.xml\n",{headers:{"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}});
     }
 
     // Keep the maintenance page until the official opening time.
