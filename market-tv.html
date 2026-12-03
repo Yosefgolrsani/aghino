@@ -34,7 +34,8 @@
 <script>
 const $=id=>document.getElementById(id);
 if(new URLSearchParams(location.search).get('embed')==='1')document.body.classList.add('embed-mode');
-let adTickerTimer=null;let marketUserGesture=false;const adMessages=['آگهینو؛ بازار هوشمند ایران · ثبت رایگان آگهی در چند قدم','خرید و فروش آسان ملک و خودرو در آگهینو · aghino24.ir','کالای خودت را معرفی کن؛ مشتری مناسب را پیدا کن','ثبت آگهی رایگان · ارتباط مستقیم با آگهی‌دهنده','از خدمات و استخدام تا موبایل و خانه؛ همه در آگهینو','آگهینو؛ ساده‌تر، سریع‌تر، هوشمندتر'];
+let adTickerTimer=null;let marketUserGesture=false;const adMessages=['آگهینو؛ بازار هوشمند ایران · آگهی خودت را رایگان ثبت کن','خرید و فروش ملک، آپارتمان و زمین در سراسر ایران','خودرو، موبایل، لوازم خانه و کالاهای موردنیازت را پیدا کن','خدمات و فرصت‌های استخدام را جست‌وجو و معرفی کن','با جست‌وجوی شهر و دسته‌بندی، آگهی مناسب خودت را سریع‌تر پیدا کن','از طریق راه‌های ارتباطی آگهی، مستقیم با آگهی‌دهنده تماس بگیر','حساب کاربری بساز، آگهی‌هایت را مدیریت کن و تازه‌ترین خبرها را بخوان','آگهینو؛ خرید و فروش و معرفی خدمات، ساده‌تر و هوشمندتر · aghino24.ir'];
+function setInfoTicker(span){if(!span)return;let index=0;span.textContent=adMessages[index];span.addEventListener('animationiteration',()=>{index=(index+1)%adMessages.length;span.textContent=adMessages[index]});}
 function startNatureScene(){
  const frame=document.createElement('iframe');
  frame.src='https://www.aparat.com/video/video/embed/videohash/n02cgkl/vt/frame?autoplay=true&muted=true';
@@ -61,7 +62,7 @@ function startNatureScene(){
  ticker.className='market-ad-ticker';
  const tickerText=document.createElement('span');
  tickerText.id='tvTickerText';
- tickerText.textContent='شبکه بازار آگهینو · قیمت دلار، طلا و سکه · تازه‌ترین خبرهای بازار · aghino24.ir';
+ setInfoTicker(tickerText);
  ticker.append(tickerText);
  $('player').replaceChildren(frame,head,bug,tag,ticker);
  $('nowTitle').textContent='پخش منظره 4K طبیعت';
@@ -81,7 +82,7 @@ function startAghinoAd(){
  const live=document.createElement('span');live.className='onair';live.textContent='● تبلیغات آگهینو';head.append(station,live);
  const tag=document.createElement('div');tag.style.cssText='position:absolute;z-index:5;right:12px;top:48px;background:#07121ddd;color:#efc56e;border:1px solid #efc56e;border-radius:8px;padding:6px 10px;font-size:11px;font-weight:800;pointer-events:none';tag.textContent='فیلم تبلیغاتی آگهینو';
  const ticker=document.createElement('div');ticker.className='market-ad-ticker';
- const tickerText=document.createElement('span');tickerText.id='tvTickerText';tickerText.textContent=adMessages.join('　◆　')+'　◆　aghino24.ir';ticker.append(tickerText);
+ const tickerText=document.createElement('span');tickerText.id='tvTickerText';setInfoTicker(tickerText);ticker.append(tickerText);
  const sound=document.createElement('button');sound.type='button';sound.className='screen-expand';sound.style.left='12px';sound.style.right='auto';sound.style.bottom='52px';sound.textContent='🔊 روشن‌کردن صدا';
  sound.addEventListener('click',async()=>{ad.muted=false;try{await ad.play();sound.hidden=true}catch(e){sound.textContent='برای پخش صدا روی ویدیو بزن'}});
  ad.addEventListener('ended',()=>startNatureScene(),{once:true});
@@ -97,9 +98,9 @@ function startMainVideo(v){
  const frame=document.createElement('iframe');const src=new URL(v.embed_url);src.searchParams.set('autoplay','true');src.searchParams.set('muted','false');frame.src=src.toString();frame.title=v.title;frame.allow='autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=false;frame.referrerPolicy='strict-origin-when-cross-origin';
  const bug=document.createElement('div');bug.className='brand-bug';bug.innerHTML='<b>آگهی<span>نو</span></b><small>شبکه بازار</small>';
  const head=document.createElement('div');head.className='broadcast-head';const station=document.createElement('span');station.className='station';station.textContent='آگهینو · MARKET TV';const live=document.createElement('span');live.className='onair';live.textContent='● پخش شبکه';head.append(station,live);
- const ad=document.createElement('div');ad.className='market-ad-ticker';const adText=document.createElement('span');let adIndex=0;adText.textContent=adMessages[adIndex];ad.append(adText);
+ const ad=document.createElement('div');ad.className='market-ad-ticker';const adText=document.createElement('span');let adIndex=0;adText.textContent=adMessages[adIndex];setInfoTicker(adText);ad.append(adText);
  const expand=document.createElement('button');expand.type='button';expand.className='screen-expand';expand.textContent='⛶ تمام‌صفحه';expand.addEventListener('click',async()=>{const box=$('player');try{if(!document.fullscreenElement){if(box.requestFullscreen)await box.requestFullscreen();else if(box.webkitRequestFullscreen)box.webkitRequestFullscreen()}else if(document.exitFullscreen)await document.exitFullscreen()}catch(e){$('musicState').textContent='تمام‌صفحه در این مرورگر پشتیبانی نشد؛ از حالت عادی استفاده کن.'}});
- $('player').replaceChildren(frame,head,bug,ad,expand);adText.addEventListener('animationiteration',()=>{adIndex=(adIndex+1)%adMessages.length;adText.textContent=adMessages[adIndex]});
+ $('player').replaceChildren(frame,head,bug,ad,expand);
  $('nowTitle').textContent=v.title;$('nowDescription').textContent=v.description+' · ویدئو در همین صفحه پخش می‌شود.';$('musicState').textContent='تبلیغ آگهینو پخش شد؛ اکنون ویدیوی انتخاب‌شده در حال اجراست. برای صدای موسیقی، در صورت بی‌صدا بودن یک‌بار روی پخش‌کننده لمس کن.';
 }
 function playVideo(v,fromTap=false){
