@@ -123,7 +123,7 @@ export default {
       url.searchParams.get("launch_test") === "1";
     const launchAt = Date.parse("2026-12-01T20:30:00Z"); // 11 Azar 1405, 00:00 Iran time
     if (isHome && env.ASSETS && (previewLaunchTest || Date.now() >= launchAt)) {
-      const launchUrl = new URL("/launch.html", url);
+      const launchUrl = new URL("/market-tv.html", url);
       return env.ASSETS.fetch(new Request(launchUrl.toString(), request));
     }
 
