@@ -13,7 +13,7 @@
 .market-screen{position:relative;min-height:290px;aspect-ratio:16/9;overflow:hidden;padding:18px;background:radial-gradient(circle at 75% 30%,#31546b 0,#142d42 40%,#07121d 100%);display:flex;flex-direction:column;justify-content:space-between}
 .market-screen:before{content:"";position:absolute;inset:-40%;background:repeating-linear-gradient(115deg,transparent 0 70px,#ffffff08 72px 74px);animation:marketSweep 18s linear infinite}
 @keyframes marketSweep{to{transform:translateX(120px)}}
-.broadcast-head,.broadcast-foot,.market-board{position:relative;z-index:1}.brand-bug{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;background:#07121dcc;border:1px solid #efc56e;border-radius:10px;padding:4px 12px;box-shadow:0 3px 14px #0008}.brand-bug b{font-size:17px;color:#fff}.brand-bug b span{color:#efc56e}.brand-bug small{font-size:9px;color:#efc56e}.station{padding-left:92px}.broadcast-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.station{font-weight:800;color:#f2c56b;letter-spacing:.3px}.onair{background:#d52e36;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:800}.market-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.rate-tile{background:#ffffff12;border:1px solid #ffffff25;border-radius:12px;padding:10px;text-align:center;backdrop-filter:blur(4px)}.rate-name{font-size:12px;color:#c6d6e1}.rate-price{font-size:clamp(15px,2.4vw,23px);font-weight:800;color:#fff;margin:5px 0;direction:ltr}.rate-change{font-size:11px;color:#83dfad}.rate-change.down{color:#ff9b9b}.broadcast-foot{display:flex;justify-content:space-between;gap:8px;color:#b8c8d3;font-size:10px}.market-ticker{overflow:hidden;background:#efb84f;color:#142d42;font-weight:800;padding:9px 0;white-space:nowrap;margin-top:12px;border-radius:8px}.market-ticker span{display:inline-block;padding-right:100%;animation:tickerMove 48s linear infinite}@keyframes tickerMove{to{transform:translateX(100%)}}.market-controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.market-controls button{border:0;border-radius:9px;padding:9px 13px;background:#efb84f;color:#142d42;font-family:inherit;font-weight:800}.market-controls button.secondary{background:#29465b;color:#fff}.market-note{font-size:11px;color:#c1ced8;line-height:1.9;margin-top:8px}.market-data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.market-data-card{background:#152b3c;border:1px solid #ffffff20;border-radius:14px;padding:14px}.market-data-card b{display:block;color:#f0c46b;font-size:13px}.market-data-card strong{display:block;font-size:19px;margin:6px 0;direction:ltr;text-align:right}.market-data-card small{color:#bdcbd5}.music-state{font-size:12px;color:#efc56e;margin:14px 0 8px}.market-ad-ticker{position:absolute;z-index:6;left:0;right:0;bottom:0;overflow:hidden;background:linear-gradient(90deg,#9b6418,#f2c56b,#9b6418);color:#142536;border-top:2px solid #fff2;padding:8px 0;font-weight:800;font-size:clamp(11px,1.5vw,15px);white-space:nowrap;pointer-events:none;box-shadow:0 -4px 18px #0008}.market-ad-ticker{direction:ltr}.market-ad-ticker span{display:inline-block;direction:rtl;padding-left:100%;padding-right:0;animation:aghinoAdScroll 42s linear infinite;will-change:transform}@keyframes aghinoAdScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}.market-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}.market-screen .brand-bug{z-index:5;left:14px;right:auto;top:12px;transform:none;pointer-events:none}.market-screen .broadcast-head{z-index:5;pointer-events:none}.market-screen .broadcast-foot{z-index:5;pointer-events:none}
+.broadcast-head,.broadcast-foot,.market-board{position:relative;z-index:1}.brand-bug{position:absolute;left:50%;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;background:#07121dcc;border:1px solid #efc56e;border-radius:10px;padding:4px 12px;box-shadow:0 3px 14px #0008}.brand-bug b{font-size:17px;color:#fff}.brand-bug b span{color:#efc56e}.brand-bug small{font-size:9px;color:#efc56e}.station{padding-left:92px}.broadcast-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.station{font-weight:800;color:#f2c56b;letter-spacing:.3px}.onair{background:#d52e36;border-radius:20px;padding:4px 10px;font-size:11px;font-weight:800}.market-board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}.rate-tile{background:#ffffff12;border:1px solid #ffffff25;border-radius:12px;padding:10px;text-align:center;backdrop-filter:blur(4px)}.rate-name{font-size:12px;color:#c6d6e1}.rate-price{font-size:clamp(15px,2.4vw,23px);font-weight:800;color:#fff;margin:5px 0;direction:ltr}.rate-change{font-size:11px;color:#83dfad}.rate-change.down{color:#ff9b9b}.broadcast-foot{display:flex;justify-content:space-between;gap:8px;color:#b8c8d3;font-size:10px}.market-ticker{overflow:hidden;background:#efb84f;color:#142d42;font-weight:800;padding:9px 0;white-space:nowrap;margin-top:12px;border-radius:8px}.market-ticker{direction:ltr}.market-ticker span{display:inline-block;direction:rtl;padding-left:100%;padding-right:0;animation:tickerMove 48s linear infinite;will-change:transform}@keyframes tickerMove{from{transform:translateX(0)}to{transform:translateX(-100%)}}.market-controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.market-controls button{border:0;border-radius:9px;padding:9px 13px;background:#efb84f;color:#142d42;font-family:inherit;font-weight:800}.market-controls button.secondary{background:#29465b;color:#fff}.market-note{font-size:11px;color:#c1ced8;line-height:1.9;margin-top:8px}.market-data-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.market-data-card{background:#152b3c;border:1px solid #ffffff20;border-radius:14px;padding:14px}.market-data-card b{display:block;color:#f0c46b;font-size:13px}.market-data-card strong{display:block;font-size:19px;margin:6px 0;direction:ltr;text-align:right}.market-data-card small{color:#bdcbd5}.music-state{font-size:12px;color:#efc56e;margin:14px 0 8px}.market-ad-ticker{position:absolute;z-index:6;left:0;right:0;bottom:0;overflow:hidden;background:linear-gradient(90deg,#9b6418,#f2c56b,#9b6418);color:#142536;border-top:2px solid #fff2;padding:8px 0;font-weight:800;font-size:clamp(11px,1.5vw,15px);white-space:nowrap;pointer-events:none;box-shadow:0 -4px 18px #0008}.market-ad-ticker{direction:ltr}.market-ad-ticker span{display:inline-block;direction:rtl;padding-left:100%;padding-right:0;animation:aghinoAdScroll 42s linear infinite;will-change:transform}@keyframes aghinoAdScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}.market-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:1}.market-screen .brand-bug{z-index:5;left:14px;right:auto;top:12px;transform:none;pointer-events:none}.market-screen .broadcast-head{z-index:5;pointer-events:none}.market-screen .broadcast-foot{z-index:5;pointer-events:none}
 @media(max-width:600px){.market-board{grid-template-columns:repeat(2,1fr)}.market-screen{min-height:300px;aspect-ratio:auto}.market-data-grid{grid-template-columns:repeat(2,1fr)}}
 .market-screen:fullscreen,.market-screen:-webkit-full-screen{width:100vw;height:100dvh;min-height:100dvh;aspect-ratio:auto;border-radius:0;padding:0;background:#000}.market-screen:fullscreen iframe,.market-screen:-webkit-full-screen iframe{position:absolute;inset:0;width:100%;height:100%}.market-screen:fullscreen .market-ad-ticker,.market-screen:-webkit-full-screen .market-ad-ticker{bottom:env(safe-area-inset-bottom,0);font-size:clamp(13px,2vw,22px);padding:13px 0}.market-screen:fullscreen .brand-bug,.market-screen:-webkit-full-screen .brand-bug{top:calc(env(safe-area-inset-top,0px) + 12px);left:12px}.market-screen:fullscreen .broadcast-head,.market-screen:-webkit-full-screen .broadcast-head{top:calc(env(safe-area-inset-top,0px) + 10px)}.screen-expand{position:absolute;z-index:8;right:12px;bottom:58px;border:1px solid #efc56e;border-radius:9px;background:#07121ddd;color:#fff;padding:8px 12px;font:700 12px Vazirmatn,Tahoma,sans-serif;cursor:pointer}.market-screen:fullscreen .screen-expand,.market-screen:-webkit-full-screen .screen-expand{bottom:calc(env(safe-area-inset-bottom,0px) + 58px)}.market-ad-ticker{min-height:38px;display:flex;align-items:center}.market-ad-ticker span{padding-left:100%;padding-right:0;animation:aghinoAdScroll 42s linear infinite;will-change:transform}@media(max-width:600px){.market-ad-ticker{font-size:11px;padding:7px 0;min-height:34px}.market-ad-ticker span{animation-duration:42s}.screen-expand{bottom:48px;padding:6px 9px;font-size:11px}.market-screen:fullscreen .market-ad-ticker,.market-screen:-webkit-full-screen .market-ad-ticker{font-size:12px;min-height:40px}.market-screen:fullscreen .screen-expand,.market-screen:-webkit-full-screen .screen-expand{bottom:calc(env(safe-area-inset-bottom,0px) + 48px)}}body.embed-mode{background:#0d1d2b}body.embed-mode .top,body.embed-mode .hero,body.embed-mode #productVideoSection,body.embed-mode .foot{display:none!important}body.embed-mode .wrap{width:100%;max-width:none}body.embed-mode .section{margin:0}body.embed-mode .layout{gap:0}body.embed-mode .now{display:none!important}body.embed-mode .market-ticker{margin-top:10px}body.embed-mode .market-screen{border-radius:14px}
 .playlist-panel{background:#152b3c;border:1px solid #ffffff20;border-radius:16px;padding:16px}.playlist-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-bottom:1px solid #ffffff18}.playlist-row:last-child{border-bottom:0}.playlist-row strong{display:block;font-size:14px}.playlist-row small{color:#bdcbd5}.playlist-row button,.playlist-main-button{border:0;border-radius:9px;padding:9px 13px;background:#efb84f;color:#142d42;font:700 12px Vazirmatn,Tahoma,sans-serif}.playlist-main-button{margin-bottom:12px}.playlist-audio{position:absolute;z-index:3;left:4%;right:4%;bottom:52px;width:92%;height:42px}.track-label{position:absolute;z-index:5;top:62px;right:14px;background:#07121ddd;border:1px solid #efc56e;color:#fff;border-radius:8px;padding:7px 11px;font-size:12px}.playlist-empty{color:#c1ced8;line-height:2;font-size:13px}</style></head>
@@ -108,38 +108,120 @@ const hashes=new Set(defaults.map(v=>v.embed_url.split('/videohash/')[1]?.split(
 const extras=apiItems.filter(v=>!hashes.has(String(v.embed_url||'').split('/videohash/')[1]?.split('/')[0]));
 startMainVideo(defaults[0])}catch(e){$('videoGrid').textContent='دریافت ویدیوها با مشکل روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.'}}
 const marketUrl='/api/market-prices';
-const marketSymbols=['usd','eur','gold-18k','coin-emami','xau','usdt','brent','btc'];
-const marketNames={usd:'دلار آزاد',eur:'یورو', 'gold-18k':'طلای ۱۸ عیار · گرم','coin-emami':'سکه امامی',xau:'اونس جهانی طلا',usdt:'تتر',brent:'نفت برنت',btc:'بیت‌کوین'};
+const marketSymbols=['usd','usdt','eur','gold-18k','coin-emami','xau','brent','btc'];
+const marketNames={usd:'دلار آزاد',usdt:'تتر',eur:'یورو','gold-18k':'طلای ۱۸ عیار · گرم','coin-emami':'سکه امامی',xau:'اونس جهانی طلا',brent:'نفت برنت',btc:'بیت‌کوین'};
+const aliases={
+ usd:['usd','dollar','price_dollar_rl','usd-irr'],
+ usdt:['usdt','tether'],
+ eur:['eur','euro'],
+ 'gold-18k':['gold-18k','gold18','geram18','gold_18k','18k','gold18k'],
+ 'coin-emami':['coin-emami','emami','sekkeh_emami','coin_emami','coin-emami-azadi'],
+ xau:['xau','gold-ounce','ons','ounce','gold'],
+ brent:['brent','oil-brent'],
+ btc:['btc','bitcoin']
+};
 const money=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
-const unitLabel=u=>u==='IRT'?'تومان':u==='USD'?'دلار':u==='USDT'?'تتر':u||'';
+const unitLabel=u=>({IRT:'تومان',IRR:'ریال',USD:'دلار',USDT:'تتر'}[String(u||'').toUpperCase()]||u||'');
+const marketValue=item=>{
+ if(!item||typeof item!=='object')return null;
+ for(const key of ['price','price_irt','value','last_price','sell','close']){
+  const raw=item[key];
+  if(raw!==null&&raw!==undefined&&raw!==''){
+   const n=Number(String(raw).replace(/[٬,\s]/g,''));
+   if(Number.isFinite(n)&&n>0)return n;
+  }
+ }
+ return null;
+};
+const itemId=item=>String(item?.id||item?.symbol||item?.code||'').toLowerCase().trim();
+const itemName=item=>{
+ const n=item?.name;
+ if(typeof n==='string')return n;
+ return n?.fa||n?.en||item?.title||item?.label||itemId(item);
+};
+const marketLabel=(id,item)=>marketNames[id]||itemName(item)||id;
+const changeText=item=>{
+ const raw=item?.change_pct??item?.changePercent??item?.change_pct_24h;
+ if(raw===null||raw===undefined||raw==='')return 'بدون تغییر ثبت‌شده';
+ const n=Number(raw);
+ if(!Number.isFinite(n))return 'بدون تغییر ثبت‌شده';
+ return (n>0?'▲ ':n<0?'▼ ':'')+money(Math.abs(n))+'٪';
+};
+const priceText=item=>{
+ const value=marketValue(item);
+ return value===null?'قیمت ناموجود':money(value)+' '+unitLabel(item.unit||item.currency||'IRT');
+};
+function findMarketItem(id,items){
+ const keys=aliases[id]||[id];
+ let found=items.find(item=>keys.includes(itemId(item)));
+ if(found)return found;
+ const names=items.map(item=>({item,name:String(itemName(item)).toLowerCase()}));
+ const patterns={
+  usd:['دلار آمریکا','دلار آزاد','us dollar'],
+  usdt:['تتر','tether'],
+  eur:['یورو','euro'],
+  'gold-18k':['طلای ۱۸','طلای 18','گرم طلای ۱۸','18k gold'],
+  'coin-emami':['سکه امامی','امامی'],
+  xau:['اونس جهانی طلا','gold ounce','انس جهانی'],
+  brent:['نفت برنت','brent'],
+  btc:['بیت‌کوین','bitcoin']
+ }[id]||[];
+ return names.find(row=>patterns.some(pattern=>row.name.includes(pattern.toLowerCase())))?.item||null;
+}
 function drawMarket(items){
- const aliases={
-  usd:['usd','dollar','price_dollar_rl','usd-irr'],eur:['eur','euro'], 'gold-18k':['gold-18k','gold18','geram18','gold_18k'],
-  'coin-emami':['coin-emami','emami','sekkeh_emami','coin_emami'],xau:['xau','gold-ounce','ons','ounce'],usdt:['usdt','tether'],brent:['brent','oil-brent'],btc:['btc','bitcoin']
- };
- const chosen=marketSymbols.map(id=>({id,item:items.find(x=>aliases[id].includes(String(x.id||x.symbol||x.code||'').toLowerCase()))})).filter(row=>row.item&&Number.isFinite(Number(row.item.price)));
- const priceText=x=>money(x.price)+' '+unitLabel(x.unit||x.currency);
- const changeText=x=>x.change_pct==null?'بدون تغییر ثبت‌شده':(Number(x.change_pct)>0?'▲ ':Number(x.change_pct)<0?'▼ ':'')+money(Math.abs(Number(x.change_pct)))+'٪';
- const tile=row=>'<div class="rate-tile"><div class="rate-name">'+marketNames[row.id]+'</div><div class="rate-price">'+priceText(row.item)+'</div><div class="rate-change '+(Number(row.item.change_pct)<0?'down':'')+'">'+changeText(row.item)+'</div></div>';
- const ticker=chosen.map(row=>marketNames[row.id]+' : '+priceText(row.item)+' ('+changeText(row.item)+')').join('　　◆　　')+'　　◆　　بازار مسکن: شاخص قیمت در انتظار منبع معتبر　　◆　　شبکه بازار آگهینو';
- const tickerEl=$('marketTicker');if(tickerEl)tickerEl.textContent=ticker||'شبکه بازار آگهینو · قیمت معتبر برای نمایش دریافت نشد';
- const tvTicker=$('tvTickerText');if(tvTicker)tvTicker.textContent=ticker||'شبکه بازار آگهینو · قیمت معتبر برای نمایش دریافت نشد';
- const board=$('marketBoard');if(board)board.innerHTML=chosen.slice(0,3).map(tile).join('')||'<div class="rate-tile">قیمت‌ها فعلاً در دسترس نیستند.</div>';
- const times=chosen.map(row=>row.item.updated_utc).filter(Boolean).sort();
+ const valid=items.filter(item=>marketValue(item)!==null);
+ const chosen=marketSymbols.map(id=>({id,item:findMarketItem(id,valid)})).filter(row=>row.item);
+ const selectedIds=new Set(chosen.map(row=>itemId(row.item)));
+ const currencyItems=valid.filter(item=>String(item.family||'').toLowerCase()==='currency');
+ const extras=currencyItems.filter(item=>!selectedIds.has(itemId(item)));
+ const tickerRows=[
+  ...chosen.map(row=>({label:marketLabel(row.id,row.item),item:row.item})),
+  ...extras.map(item=>({label:itemName(item),item}))
+ ];
+ const tickerText=tickerRows.map(row=>row.label+' : '+priceText(row.item)+' ('+changeText(row.item)+')').join('　　◆　　');
+ const ticker=tickerText+'　　◆　　شاخص بازار مسکن: منبع داده در انتظار اتصال　　◆　　شبکه بازار آگهینو';
+ const tickerEl=$('marketTicker');if(tickerEl)tickerEl.textContent=ticker;
+ const tvTicker=$('tvTickerText');if(tvTicker)tvTicker.textContent=ticker;
+ const board=$('marketBoard');
+ if(board){
+  board.replaceChildren();
+  const rows=chosen.length?chosen.slice(0,6):valid.slice(0,6).map(item=>({id:itemId(item),item}));
+  rows.forEach(row=>{
+   const tile=document.createElement('div');tile.className='rate-tile';
+   const name=document.createElement('div');name.className='rate-name';name.textContent=marketLabel(row.id,row.item);
+   const price=document.createElement('div');price.className='rate-price';price.textContent=priceText(row.item);
+   const change=document.createElement('div');change.className='rate-change'+(Number(row.item.change_pct)<0?' down':'');change.textContent=changeText(row.item);
+   tile.append(name,price,change);board.append(tile);
+  });
+  if(!rows.length){const empty=document.createElement('div');empty.className='rate-tile';empty.textContent='قیمت معتبر برای نمایش دریافت نشد.';board.append(empty)}
+ }
+ const times=valid.map(item=>item.updated_utc||item.updated_at||item.timestamp).filter(Boolean).sort();
  const stamp=times[times.length-1]||'';
- const updated=$('marketUpdated');if(updated)updated.textContent=(stamp?'آخرین زمان ثبت قیمت: '+new Date(stamp+'Z').toLocaleString('fa-IR'):'زمان ثبت قیمت در دسترس نیست')+' · منبع: NerkhAra';
+ const updated=$('marketUpdated');
+ if(updated){
+  let timeText='زمان ثبت قیمت در دسترس نیست';
+  if(stamp){const date=new Date(/Z$|[+-]\d\d:\d\d$/.test(stamp)?stamp:stamp+'Z');if(!Number.isNaN(date.getTime()))timeText='آخرین به‌روزرسانی: '+date.toLocaleString('fa-IR')}
+  updated.textContent=timeText+' · منبع: NerkhAra';
+ }
 }
 async function refreshMarket(){
  try{
-  $('marketUpdated').textContent='در حال دریافت قیمت‌های آنلاین بازار…';
-  const r=await fetch(marketUrl,{cache:'no-store'});
+  const updated=$('marketUpdated');if(updated)updated.textContent='در حال دریافت قیمت‌های آنلاین بازار…';
+  const r=await fetch(marketUrl,{cache:'no-store',headers:{accept:'application/json'}});
   if(!r.ok)throw Error('خطا در دریافت منبع قیمت');
   const d=await r.json();
-  if(!r.ok||!d.ok||!Array.isArray(d.items))throw Error('ساختار داده معتبر نیست');
-  drawMarket(d.items);
- }catch(e){const msg='دریافت قیمت‌ها ناموفق بود؛ اتصال یا منبع داده را بررسی کنید.';const updated=$('marketUpdated');if(updated)updated.textContent=msg;const board=$('marketBoard');if(board)board.innerHTML='<div class="rate-tile"><div class="rate-name">خطا در دریافت داده</div><div class="rate-price">—</div><div class="rate-change">برای تلاش دوباره، تازه‌سازی را بزنید</div></div>';const ticker=$('marketTicker');if(ticker)ticker.textContent='شبکه بازار آگهینو · '+msg;const tvTicker=$('tvTickerText');if(tvTicker)tvTicker.textContent='شبکه بازار آگهینو · '+msg;}
+  const items=Array.isArray(d)?d:Array.isArray(d?.items)?d.items:Array.isArray(d?.data?.items)?d.data.items:[];
+  if(d?.ok===false||!items.length)throw Error('ساختار داده معتبر نیست');
+  drawMarket(items);
+ }catch(e){
+  const msg='دریافت قیمت‌ها ناموفق بود؛ اتصال یا منبع داده را بررسی کنید.';
+  const updated=$('marketUpdated');if(updated)updated.textContent=msg;
+  const board=$('marketBoard');if(board){board.replaceChildren();const tile=document.createElement('div');tile.className='rate-tile';tile.textContent='خطا در دریافت داده · برای تلاش دوباره، تازه‌سازی را بزنید';board.append(tile)}
+  const ticker=$('marketTicker');if(ticker)ticker.textContent='شبکه بازار آگهینو · '+msg;
+  const tvTicker=$('tvTickerText');if(tvTicker)tvTicker.textContent='شبکه بازار آگهینو · '+msg;
+ }
 }
-refreshMarket();setInterval(refreshMarket,10*60*1000);$('refreshMarket').addEventListener('click',refreshMarket);
+refreshMarket();setInterval(refreshMarket,5*60*1000);$('refreshMarket').addEventListener('click',refreshMarket);
 $('fullscreenButton').addEventListener('click',async()=>{const el=$('player');try{if(!document.fullscreenElement){if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}else if(document.exitFullscreen)await document.exitFullscreen()}catch(e){$('musicState').textContent='تمام‌صفحه در این مرورگر پشتیبانی نشد.'}});
 
 
