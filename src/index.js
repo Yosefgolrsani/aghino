@@ -297,7 +297,7 @@ export default {
 
     // Keep the maintenance page until the official opening time.
     // Preview deployments may show the launch page early with ?launch_test=1.
-    const isPublicPage = url.pathname === "/" || (url.pathname.endsWith(".html") && url.pathname !== "/market-tv.html");
+    const isPublicPage = url.pathname === "/" || (url.pathname.endsWith(".html") && !["/market-tv.html", "/news.html", "/admin-content.html"].includes(url.pathname));
     const previewLaunchTest = url.hostname.endsWith(".workers.dev") &&
       url.searchParams.get("launch_test") === "1";
     const launchAt = Date.parse("2026-12-01T20:30:00Z"); // 11 Azar 1405, 00:00 Iran time
