@@ -107,7 +107,7 @@ const apiItems=Array.isArray(d.items)?d.items:[];
 const hashes=new Set(defaults.map(v=>v.embed_url.split('/videohash/')[1]?.split('/')[0]));
 const extras=apiItems.filter(v=>!hashes.has(String(v.embed_url||'').split('/videohash/')[1]?.split('/')[0]));
 startMainVideo(defaults[0])}catch(e){$('videoGrid').textContent='دریافت ویدیوها با مشکل روبه‌رو شد. لطفاً بعداً دوباره تلاش کن.'}}
-const marketUrl='https://nerkhara.com/api/v1/latest.json';
+const marketUrl='/api/market-prices';
 const marketSymbols=['usd','eur','gold-18k','coin-emami','xau','usdt','brent','btc'];
 const marketNames={usd:'دلار آزاد',eur:'یورو', 'gold-18k':'طلای ۱۸ عیار · گرم','coin-emami':'سکه امامی',xau:'اونس جهانی طلا',usdt:'تتر',brent:'نفت برنت',btc:'بیت‌کوین'};
 const money=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
@@ -117,15 +117,14 @@ function drawMarket(items){
   usd:['usd','dollar','price_dollar_rl','usd-irr'],eur:['eur','euro'], 'gold-18k':['gold-18k','gold18','geram18','gold_18k'],
   'coin-emami':['coin-emami','emami','sekkeh_emami','coin_emami'],xau:['xau','gold-ounce','ons','ounce'],usdt:['usdt','tether'],brent:['brent','oil-brent'],btc:['btc','bitcoin']
  };
- const chosen=marketSymbols.map(id=>items.find(x=>aliases[id].includes(String(x.id||x.symbol||x.code||'').toLowerCase()))).filter(x=>x&&Number.isFinite(Number(x.price)));
+ const chosen=marketSymbols.map(id=>({id,item:items.find(x=>aliases[id].includes(String(x.id||x.symbol||x.code||'').toLowerCase()))})).filter(row=>row.item&&Number.isFinite(Number(row.item.price)));
  const priceText=x=>money(x.price)+' '+unitLabel(x.unit||x.currency);
  const changeText=x=>x.change_pct==null?'بدون تغییر ثبت‌شده':(Number(x.change_pct)>0?'▲ ':Number(x.change_pct)<0?'▼ ':'')+money(Math.abs(Number(x.change_pct)))+'٪';
- const tile=x=>'<div class="rate-tile"><div class="rate-name">'+marketNames[x.id]+'</div><div class="rate-price">'+priceText(x)+'</div><div class="rate-change '+(Number(x.change_pct)<0?'down':'')+'">'+changeText(x)+'</div></div>';
+ const tile=row=>'<div class="rate-tile"><div class="rate-name">'+marketNames[row.id]+'</div><div class="rate-price">'+priceText(row.item)+'</div><div class="rate-change '+(Number(row.item.change_pct)<0?'down':'')+'">'+changeText(row.item)+'</div></div>';
  $('marketBoard').innerHTML=chosen.slice(0,3).map(tile).join('')||'<div class="rate-tile">قیمت‌ها فعلاً در دسترس نیستند.</div>';
- $('marketDataGrid').innerHTML=chosen.map(x=>'<div class="market-data-card"><b>'+marketNames[x.id]+'</b><strong>'+priceText(x)+'</strong><small>تغییر ۲۴ ساعته: '+changeText(x)+' · '+(x.stale?'احتمالاً قدیمی':'وضعیت: تازه')+'</small></div>').join('')||'<div class="empty">اطلاعات قیمت دریافت نشد.</div>';
- $('marketTicker').textContent=chosen.map(x=>marketNames[x.id]+' : '+priceText(x)+' ('+changeText(x)+')').join('　　◆　　')+'　　◆　　مسکن تهران: میانگین قیمت پیشنهادی هر متر مربع ۲۹۶ میلیون تومان (گزارش ۲ آذر ۱۴۰۵؛ قیمت آگهی، نه معامله قطعی)　　◆　　شبکه بازار آگهینو';
+ $('marketTicker').textContent=chosen.map(row=>marketNames[row.id]+' : '+priceText(row.item)+' ('+changeText(row.item)+')').join('　　◆　　')+'　　◆　　بازار مسکن: شاخص قیمت در انتظار منبع معتبر　　◆　　شبکه بازار آگهینو';
  const tvTicker=$('tvTickerText');if(tvTicker)tvTicker.textContent=$('marketTicker').textContent;
- const times=chosen.map(x=>x.updated_utc).filter(Boolean).sort();
+ const times=chosen.map(row=>row.item.updated_utc).filter(Boolean).sort();
  const stamp=times[times.length-1]||'';
  $('marketUpdated').textContent=(stamp?'آخرین زمان ثبت قیمت: '+new Date(stamp+'Z').toLocaleString('fa-IR'):'زمان ثبت قیمت در دسترس نیست')+' · منبع: NerkhAra';
 }
@@ -137,7 +136,7 @@ async function refreshMarket(){
   const d=await r.json();
   if(!r.ok||!d.ok||!Array.isArray(d.items))throw Error('ساختار داده معتبر نیست');
   drawMarket(d.items);
- }catch(e){const msg='دریافت قیمت‌ها ناموفق بود؛ اتصال یا منبع داده را بررسی کنید.';$('marketUpdated').textContent=msg;$('marketBoard').innerHTML='<div class="rate-tile"><div class="rate-name">خطا در دریافت داده</div><div class="rate-price">—</div><div class="rate-change">برای تلاش دوباره، تازه‌سازی را بزنید</div></div>';$('marketDataGrid').innerHTML='<div class="empty">'+msg+'</div>';$('marketTicker').textContent='شبکه بازار آگهینو · '+msg;const tvTicker=$('tvTickerText');if(tvTicker)tvTicker.textContent=$('marketTicker').textContent;}
+ }catch(e){const msg='دریافت قیمت‌ها ناموفق بود؛ اتصال یا منبع داده را بررسی کنید.';$('marketUpdated').textContent=msg;$('marketBoard').innerHTML='<div class="rate-tile"><div class="rate-name">خطا در دریافت داده</div><div class="rate-price">—</div><div class="rate-change">برای تلاش دوباره، تازه‌سازی را بزنید</div></div>';$('marketTicker').textContent='شبکه بازار آگهینو · '+msg;const tvTicker=$('tvTickerText');if(tvTicker)tvTicker.textContent=$('marketTicker').textContent;}
 }
 refreshMarket();setInterval(refreshMarket,10*60*1000);$('refreshMarket').addEventListener('click',refreshMarket);
 $('fullscreenButton').addEventListener('click',async()=>{const el=$('player');try{if(!document.fullscreenElement){if(el.requestFullscreen)await el.requestFullscreen();else if(el.webkitRequestFullscreen)el.webkitRequestFullscreen()}else if(document.exitFullscreen)await document.exitFullscreen()}catch(e){$('musicState').textContent='تمام‌صفحه در این مرورگر پشتیبانی نشد.'}});
