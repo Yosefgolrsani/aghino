@@ -127,6 +127,27 @@ export default {
       return env.ASSETS.fetch(new Request(launchUrl.toString(), request));
     }
 
+    // Public market feed must not depend on the D1 database binding.
+    if (url.pathname === "/api/market-prices" && request.method === "GET") {
+      try {
+        const upstream = await fetch("https://nerkhara.com/api/v1/latest.json", {
+          headers: { "accept": "application/json", "user-agent": "AghinoMarketTV/1.0" },
+          cf: { cacheTtl: 60, cacheEverything: true }
+        });
+        if (!upstream.ok) {
+          return json({ ok: false, error: "market_source_unavailable", status: upstream.status }, 502);
+        }
+        const data = await upstream.json();
+        const items = Array.isArray(data?.items) ? data.items : [];
+        if (!items.length) {
+          return json({ ok: false, error: "market_source_format_invalid" }, 502);
+        }
+        return json({ ok: true, items, source: "NerkhAra", fetched_at: new Date().toISOString() });
+      } catch (error) {
+        return json({ ok: false, error: "market_source_connection_failed" }, 502);
+      }
+    }
+
     if (url.pathname.startsWith("/api/")) {
       if (!env.DB) {
         return json({ ok: false, error: "database_binding_missing" }, 503);
@@ -396,21 +417,6 @@ export default {
           return json({ ok: true, item, message: "domain_submitted_for_review" }, 201);
         }
 
-
-        if (url.pathname === '/api/market-prices' && request.method === 'GET') {
-          try {
-            const upstream = await fetch('https://nerkhara.com/api/v1/latest.json', {
-              headers: { 'accept': 'application/json', 'user-agent': 'AghinoMarketTV/1.0' },
-              cf: { cacheTtl: 60, cacheEverything: true }
-            });
-            if (!upstream.ok) return json({ok:false,error:'market_source_unavailable',status:upstream.status}, 502);
-            const data = await upstream.json();
-            if (!data || !Array.isArray(data.items)) return json({ok:false,error:'market_source_format_invalid'}, 502);
-            return json({ok:true,items:data.items,source:'NerkhAra',fetched_at:new Date().toISOString()});
-          } catch (error) {
-            return json({ok:false,error:'market_source_connection_failed'}, 502);
-          }
-        }
 
         if (url.pathname.startsWith('/api/market-tv')) {
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS market_tv_videos (id TEXT PRIMARY KEY, title TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL, video_url TEXT NOT NULL, embed_url TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
