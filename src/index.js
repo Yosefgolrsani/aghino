@@ -295,15 +295,11 @@ export default {
       return new Response("User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin-content.html\nSitemap: https://aghino24.ir/sitemap.xml\nSitemap: https://aghino24.ir/news-sitemap.xml\n",{headers:{"content-type":"text/plain; charset=utf-8","cache-control":"public, max-age=3600"}});
     }
 
-    // Keep the maintenance page until the official opening time.
-    // Preview deployments may show the launch page early with ?launch_test=1.
-    const isPublicPage = url.pathname === "/" || (url.pathname.endsWith(".html") && !["/market-tv.html", "/news.html", "/admin-content.html"].includes(url.pathname));
-    const previewLaunchTest = url.hostname.endsWith(".workers.dev") &&
-      url.searchParams.get("launch_test") === "1";
-    const launchAt = Date.parse("2026-12-01T20:30:00Z"); // 11 Azar 1405, 00:00 Iran time
-    if (isPublicPage && env.ASSETS && (previewLaunchTest || Date.now() >= launchAt)) {
-      const launchUrl = new URL("/market-tv.html", url);
-      return env.ASSETS.fetch(new Request(launchUrl.toString(), request));
+    // The Market TV page is the permanent public homepage.
+    // Keep other pages (news, admin, and legacy HTML routes) available at their own URLs.
+    if (url.pathname === "/" && env.ASSETS) {
+      const marketTvUrl = new URL("/market-tv.html", url);
+      return env.ASSETS.fetch(new Request(marketTvUrl.toString(), request));
     }
 
     // Public market feed must not depend on the D1 database binding.
