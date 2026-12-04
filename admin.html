@@ -9,7 +9,7 @@
 </style>
 </head>
 <body><main class="wrap">
-<header class="top"><div><h1>مدیریت آگهینو</h1><p>بررسی و انتشار آگهی‌ها، دامنه‌ها و سیم‌کارت‌ها</p></div><button class="btn light" id="homeBtn">بازگشت به آگهینو</button></header>
+<header class="top"><div><h1>مدیریت آگهینو</h1><p>بررسی و انتشار آگهی‌ها، دامنه‌ها و سیم‌کارت‌ها</p></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" id="contentAdminBtn">اتاق خبر و پشتیبانی</button><button class="btn light" id="homeBtn">بازگشت به آگهینو</button></div></header>
 <nav class="tabs"><button class="btn tab active" data-kind="listings">آگهی‌ها</button><button class="btn tab" data-kind="domains">دامنه‌ها</button><button class="btn tab" data-kind="sims">سیم‌کارت‌ها</button></nav>
 <div class="status" id="status">در حال بررسی دسترسی مدیر...</div><section id="items"></section>
 </main>
@@ -18,7 +18,7 @@
 const client=window.supabase.createClient('https://oeqvdsrqqktizfqifllq.supabase.co','sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm');
 let kind='listings';
 const statusBox=document.getElementById('status'),itemsBox=document.getElementById('items');
-document.getElementById('homeBtn').onclick=()=>location.href='/';
+document.getElementById('homeBtn').onclick=()=>location.href='/';document.getElementById('contentAdminBtn').onclick=()=>location.href='/admin-content.html';
 function message(t){statusBox.textContent=t}
 async function token(){const {data:{session}}=await client.auth.getSession();if(!session){message('برای ورود به مدیریت، ابتدا در سایت آگهینو وارد حساب مدیر شو.');return null}return session.access_token}
 async function api(path,options={}){const access=await token();if(!access)throw new Error('ابتدا وارد حساب مدیر شو.');const res=await fetch(path,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+access}});const data=await res.json().catch(()=>({}));if(!res.ok){if(data.error==='admin_forbidden')throw new Error('این حساب اجازه مدیریت آگهی‌ها را ندارد.');if(data.error==='invalid_session')throw new Error('نشست ورود منقضی شده؛ دوباره وارد شو.');throw new Error('خطا در دریافت اطلاعات یا ثبت تصمیم مدیر.')}return data}

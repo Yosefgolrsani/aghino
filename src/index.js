@@ -301,6 +301,128 @@ export default {
           return json({ ok: true, item, message: "domain_submitted_for_review" }, 201);
         }
 
+        if (url.pathname === '/api/news' || url.pathname === '/api/admin/news') {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS news_posts (id TEXT PRIMARY KEY, title TEXT NOT NULL, slug TEXT NOT NULL UNIQUE, summary TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'draft', author_email TEXT, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), published_at TEXT)").run();
+          if (url.pathname === '/api/news' && request.method === 'GET') {
+            const rows = await env.DB.prepare("SELECT id, title, slug, summary, body, published_at FROM news_posts WHERE status = 'published' ORDER BY published_at DESC LIMIT 30").all();
+            return json({ ok: true, items: rows.results || [] });
+          }
+          if (url.pathname === '/api/admin/news' && request.method === 'GET') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
+            const rows = await env.DB.prepare("SELECT id, title, slug, summary, body, status, created_at, published_at FROM news_posts ORDER BY created_at DESC LIMIT 100").all();
+            return json({ ok: true, items: rows.results || [] });
+          }
+          if (url.pathname === '/api/admin/news' && request.method === 'DELETE') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
+            const id = cleanText(url.searchParams.get('id'), 80);
+            if (!id) return json({ ok: false, error: 'news_id_required' }, 400);
+            const result = await env.DB.prepare("DELETE FROM news_posts WHERE id = ?").bind(id).run();
+            if (!result.meta || result.meta.changes !== 1) return json({ ok: false, error: 'news_not_found' }, 404);
+            return json({ ok: true, id, deleted: true });
+          }
+          if (url.pathname === '/api/admin/news' && request.method === 'POST') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
+            const parsed = await readJson(request, 30000);
+            if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+            const status = cleanText(parsed.value.status, 20) || 'draft';
+            if (!['draft','published'].includes(status)) return json({ ok: false, error: 'news_fields_invalid' }, 400);
+            const now = new Date().toISOString();
+            const existingId = cleanText(parsed.value.id, 80);
+            if (existingId) {
+              const existing = await env.DB.prepare("SELECT id FROM news_posts WHERE id = ?").bind(existingId).first();
+              if (!existing) return json({ ok: false, error: 'news_not_found' }, 404);
+              const hasContent = ['title','slug','summary','body'].some(key => Object.prototype.hasOwnProperty.call(parsed.value, key));
+              if (hasContent) {
+                const title = cleanText(parsed.value.title, 140);
+                const slug = cleanText(parsed.value.slug, 100).toLowerCase();
+                const summary = cleanText(parsed.value.summary, 300);
+                const body = cleanText(parsed.value.body, 12000);
+                if (title.length < 4 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || summary.length < 10 || body.length < 30) return json({ ok: false, error: 'news_fields_invalid' }, 400);
+                try {
+                  await env.DB.prepare("UPDATE news_posts SET title=?,slug=?,summary=?,body=?,status=?,updated_at=?,published_at=? WHERE id=?").bind(title,slug,summary,body,status,now,status==='published'?now:null,existingId).run();
+                } catch (error) {
+                  if (String(error && error.message || '').toLowerCase().includes('unique')) return json({ ok: false, error: 'news_slug_exists' }, 409);
+                  throw error;
+                }
+              } else {
+                await env.DB.prepare("UPDATE news_posts SET status=?,updated_at=?,published_at=? WHERE id=?").bind(status,now,status==='published'?now:null,existingId).run();
+              }
+              return json({ ok: true, id: existingId, status });
+            }
+            const title = cleanText(parsed.value.title, 140);
+            const slug = cleanText(parsed.value.slug, 100).toLowerCase();
+            const summary = cleanText(parsed.value.summary, 300);
+            const body = cleanText(parsed.value.body, 12000);
+            if (title.length < 4 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || summary.length < 10 || body.length < 30) return json({ ok: false, error: 'news_fields_invalid' }, 400);
+            const id = crypto.randomUUID();
+            try {
+              await env.DB.prepare("INSERT INTO news_posts (id,title,slug,summary,body,status,author_email,published_at) VALUES (?,?,?,?,?,?,?,?)").bind(id,title,slug,summary,body,status,admin.user.email,status==='published'?now:null).run();
+            } catch (error) {
+              if (String(error && error.message || '').toLowerCase().includes('unique')) return json({ ok: false, error: 'news_slug_exists' }, 409);
+              throw error;
+            }
+            return json({ ok: true, id, status }, 201);
+          }
+        }
+
+        if (url.pathname.startsWith('/api/support') || url.pathname.startsWith('/api/me/support') || url.pathname.startsWith('/api/admin/support')) {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_tickets (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), subject TEXT NOT NULL, category TEXT NOT NULL, message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages (id TEXT PRIMARY KEY, ticket_id TEXT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE, sender_type TEXT NOT NULL CHECK(sender_type IN ('user','admin')), sender_email TEXT, message TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          if (url.pathname === '/api/support' && request.method === 'POST') {
+            const auth = await authenticatedProfile(request, env);
+            if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+            const parsed = await readJson(request, 10000);
+            if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+            const subject = cleanText(parsed.value.subject, 120);
+            const category = cleanText(parsed.value.category, 40);
+            const message = cleanText(parsed.value.message, 3000);
+            if (subject.length < 4 || !['account','listing','report','other'].includes(category) || message.length < 15) return json({ ok: false, error: 'support_fields_invalid' }, 400);
+            const id = crypto.randomUUID();
+            await env.DB.prepare("INSERT INTO support_tickets (id,user_id,subject,category,message) VALUES (?,?,?,?,?)").bind(id,auth.profile.id,subject,category,message).run();
+            return json({ ok: true, id, status: 'open' }, 201);
+          }
+          if (url.pathname === '/api/me/support' && request.method === 'GET') {
+            const auth = await authenticatedProfile(request, env);
+            if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+            const rows = await env.DB.prepare("SELECT id,subject,category,message,status,created_at,updated_at FROM support_tickets WHERE user_id = ? ORDER BY created_at DESC LIMIT 50").bind(auth.profile.id).all();
+            const items = [];
+            for (const ticket of (rows.results || [])) {
+              const replies = await env.DB.prepare("SELECT sender_type,message,created_at FROM support_messages WHERE ticket_id = ? ORDER BY created_at ASC").bind(ticket.id).all();
+              items.push({ ...ticket, replies: replies.results || [] });
+            }
+            return json({ ok: true, items });
+          }
+          if (url.pathname === '/api/admin/support' && request.method === 'GET') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
+            const rows = await env.DB.prepare("SELECT t.id,t.subject,t.category,t.message,t.status,t.created_at,u.email AS user_email,u.display_name AS user_name FROM support_tickets t JOIN users u ON u.id=t.user_id ORDER BY CASE WHEN t.status='open' THEN 0 ELSE 1 END,t.created_at DESC LIMIT 100").all();
+            const items = [];
+            for (const ticket of (rows.results || [])) {
+              const replies = await env.DB.prepare("SELECT sender_type,sender_email,message,created_at FROM support_messages WHERE ticket_id = ? ORDER BY created_at ASC").bind(ticket.id).all();
+              items.push({ ...ticket, replies: replies.results || [] });
+            }
+            return json({ ok: true, items });
+          }
+          if (url.pathname === '/api/admin/support/reply' && request.method === 'POST') {
+            const admin = await verifiedAdmin(request, env);
+            if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
+            const parsed = await readJson(request, 8000);
+            if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+            const id = cleanText(parsed.value.id, 80);
+            const message = cleanText(parsed.value.message, 3000);
+            const status = cleanText(parsed.value.status, 20) || 'answered';
+            if (!id || message.length < 2 || !['open','answered','closed'].includes(status)) return json({ ok: false, error: 'support_reply_invalid' }, 400);
+            const ticket = await env.DB.prepare("SELECT id FROM support_tickets WHERE id = ?").bind(id).first();
+            if (!ticket) return json({ ok: false, error: 'support_ticket_not_found' }, 404);
+            await env.DB.prepare("INSERT INTO support_messages (id,ticket_id,sender_type,sender_email,message) VALUES (?,?, 'admin', ?, ?)").bind(crypto.randomUUID(),id,admin.user.email,message).run();
+            await env.DB.prepare("UPDATE support_tickets SET status=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=?").bind(status,id).run();
+            return json({ ok: true, id, status });
+          }
+        }
+
         if (url.pathname === '/api/admin/review-queue' && request.method === 'GET') {
           const admin = await verifiedAdmin(request, env);
           if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
@@ -338,6 +460,23 @@ export default {
     }
 
     if (!env.ASSETS) return new Response("Site assets are unavailable", { status: 503 });
+
+    // Automatically reopen the original Aghino homepage at midnight Iran time on 11 Azar 1405.
+    // Until then, the deployed maintenance index.html remains the public homepage.
+    const reopenAt = Date.parse("2026-12-01T20:30:00Z");
+    if ((url.pathname === "/" || url.pathname === "/index.html") && Date.now() >= reopenAt) {
+      const homepageUrl = new URL("/index-before-maintenance-2026-11-30.html", url);
+      const homepage = await env.ASSETS.fetch(new Request(homepageUrl, request));
+      const headers = new Headers(homepage.headers);
+      headers.set("Cache-Control", "no-store, no-cache, must-revalidate");
+      headers.set("Pragma", "no-cache");
+      return new Response(homepage.body, {
+        status: homepage.status,
+        statusText: homepage.statusText,
+        headers
+      });
+    }
+
     return env.ASSETS.fetch(request);
   },
 };
