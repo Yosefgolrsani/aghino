@@ -116,6 +116,17 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Keep the maintenance page until the official opening time.
+    // Preview deployments may show the launch page early with ?launch_test=1.
+    const isHome = url.pathname === "/" || url.pathname === "/index.html";
+    const previewLaunchTest = url.hostname.endsWith(".workers.dev") &&
+      url.searchParams.get("launch_test") === "1";
+    const launchAt = Date.parse("2026-12-01T20:30:00Z"); // 11 Azar 1405, 00:00 Iran time
+    if (isHome && env.ASSETS && (previewLaunchTest || Date.now() >= launchAt)) {
+      const launchUrl = new URL("/launch.html", url);
+      return env.ASSETS.fetch(new Request(launchUrl.toString(), request));
+    }
+
     if (url.pathname.startsWith("/api/")) {
       if (!env.DB) {
         return json({ ok: false, error: "database_binding_missing" }, 503);
