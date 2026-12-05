@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#142d42">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/aghino.svg" type="image/svg+xml">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="آگهینو">
 <meta name="description" content="آگهینو؛ بازار هوشمند ثبت، جست‌وجو و مشاهده آگهی‌ها و خدمات در سراسر ایران.">
 <title>آگهینو | بازار هوشمند ایران</title>
 <style>
@@ -205,5 +209,12 @@ function selectProvince(name){selectedProvince=name==='همه ایران'?'':nam
 
 </script>
 
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+  });
+}
+</script>
 <!-- Aghino deployment refresh: 2026-11-28 -->
 </body></html>
