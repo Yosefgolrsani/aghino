@@ -302,6 +302,43 @@ export default {
       return env.ASSETS.fetch(new Request(marketTvUrl.toString(), request));
     }
 
+    // Same-origin proxy for the public Nemuda real-estate API (avoids browser CORS failures).
+    if (url.pathname.startsWith("/api/nemuda/") && request.method === "GET") {
+      const upstreamPath = url.pathname.slice("/api/nemuda".length);
+      const allowedPath =
+        upstreamPath === "/meta" ||
+        upstreamPath === "/real-estate/summary" ||
+        /^\/real-estate\/places\/[A-Za-z0-9_-]+(?:\/children)?$/.test(upstreamPath);
+      const propertyKind = url.searchParams.get("propertyKind") || "apartment";
+      const dealType = url.searchParams.get("dealType") || "sell";
+      const validKinds = ["apartment", "house", "land", "shop", "office"];
+      const validDeals = ["sell", "rent", "stay"];
+      if (!allowedPath || !validKinds.includes(propertyKind) || !validDeals.includes(dealType)) {
+        return json({ ok: false, error: "nemuda_path_or_parameters_invalid" }, 400);
+      }
+      try {
+        const upstreamUrl = new URL("https://api.nemuda.com/api/market" + upstreamPath);
+        if (upstreamPath !== "/meta") {
+          upstreamUrl.searchParams.set("propertyKind", propertyKind);
+          upstreamUrl.searchParams.set("dealType", dealType);
+        }
+        const upstream = await fetch(upstreamUrl.toString(), {
+          headers: { "accept": "application/json" },
+          cf: { cacheTtl: 300, cacheEverything: true }
+        });
+        return new Response(upstream.body, {
+          status: upstream.status,
+          headers: {
+            "content-type": upstream.headers.get("content-type") || "application/json; charset=utf-8",
+            "cache-control": "public, max-age=60, s-maxage=300",
+            "x-content-type-options": "nosniff"
+          }
+        });
+      } catch (error) {
+        return json({ ok: false, error: "nemuda_upstream_connection_failed" }, 502);
+      }
+    }
+
     // Public market feed must not depend on the D1 database binding.
     if (url.pathname === "/api/market-prices" && request.method === "GET") {
       try {
