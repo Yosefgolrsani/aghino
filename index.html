@@ -58,12 +58,13 @@ footer{background:#102b26}
  #cards .meta{justify-content:flex-start;gap:8px;flex-wrap:wrap;margin-top:8px}
  #cards .tag{display:none}
  .cta,.notice{margin-bottom:18px}
- .mobile-bottom-nav{position:fixed;z-index:900;bottom:10px;left:12px;right:12px;background:#fff;border:1px solid #eceee9;border-radius:28px;box-shadow:0 8px 32px #1e2b2540;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:10px 4px max(10px,env(safe-area-inset-bottom))}
- .mobile-bottom-nav button{border:0;background:transparent;color:#424a46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:11px;padding:3px 0;min-width:0}
- .mobile-bottom-nav .nav-icon{font-size:23px;line-height:1.2}
- .mobile-bottom-nav .nav-add{width:58px;height:58px;border-radius:19px;background:#f47b08;color:#fff;font-size:32px;font-weight:700;line-height:1;margin-top:-30px;box-shadow:0 5px 14px #f47b0840}
- .mobile-bottom-nav .nav-add-label{color:#e8780a;font-size:11px;font-weight:700}
+ .mobile-bottom-nav{position:fixed;z-index:900;bottom:10px;left:12px;right:12px;height:82px;background:#fff;border:1px solid #eceee9;border-radius:26px;box-shadow:0 8px 28px #1e2b2826;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;padding:7px 5px calc(7px + env(safe-area-inset-bottom));}
+ .mobile-bottom-nav>button{appearance:none!important;border:0!important;background:transparent!important;color:#424a46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;font-size:11px;padding:0!important;margin:0!important;min-width:0;min-height:0;height:58px;box-shadow:none!important}
+ .mobile-bottom-nav .nav-icon{font-size:21px;line-height:1.1}
+ .mobile-bottom-nav .nav-add{display:grid;place-items:center;flex:0 0 46px;width:46px!important;height:46px!important;min-width:46px;min-height:46px;margin:0!important;padding:0!important;border:0;border-radius:15px;background:#f47b08;color:#fff;font-size:27px;font-weight:700;line-height:1;box-shadow:0 4px 10px #f47b0830}
+ .mobile-bottom-nav .nav-add-label{color:#e8780a;font-size:10px;font-weight:700;line-height:1.2}
  .mobile-bottom-nav button:active{transform:scale(.97)}
+ main.wrap{padding-bottom:130px}
  .province-dialog{width:min(100%,680px);height:min(88vh,900px);max-height:88vh;border-radius:24px 24px 0 0;align-self:flex-end;margin:0}
  .province-list{overflow:auto;max-height:calc(88vh - 180px)}
 }
