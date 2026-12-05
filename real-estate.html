@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173c35">
+<title>پنل دفاتر املاک | آگهینو</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}body{margin:0;background:#f4f3ee;color:#202b28;font-family:Vazirmatn,Tahoma,sans-serif}.wrap{width:min(760px,calc(100% - 24px));margin:28px auto}.head{background:linear-gradient(125deg,#102f2a,#28614f);color:#fff;padding:24px;border-radius:20px}.head a{color:#f0c66f;text-decoration:none}.head h1{margin:12px 0 6px;font-size:25px}.head p{margin:0;color:#e0eae4;line-height:2;font-size:13px}.panel{background:#fff;border:1px solid #e5e6df;border-radius:18px;padding:22px;margin-top:16px;box-shadow:0 8px 26px #173c350c}.panel h2{font-size:18px;margin:0 0 8px}.muted{color:#77837e;font-size:13px;line-height:2}.field{margin:13px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.field input,.field textarea{width:100%;padding:12px;border:1px solid #dfe5df;border-radius:10px;font:inherit;background:#fff}.field textarea{min-height:90px;resize:vertical}.btn{border:0;border-radius:11px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer}.gold{background:#edbd5d;color:#20382f;width:100%}.light{background:#edf2ed;color:#244b3e}.msg{font-size:13px;line-height:2;margin-top:12px}.status{display:inline-block;padding:6px 12px;border-radius:30px;background:#fff4d9;color:#875f16;font-size:12px;font-weight:700}.detail{line-height:2;font-size:13px}.detail b{color:#53645c}.hidden{display:none!important}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.grid{grid-template-columns:1fr}.wrap{margin:12px auto}.head,.panel{padding:18px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="head"><a href="/">← بازگشت به آگهینو</a><h1>پنل دفاتر املاک آگهینو</h1><p>پروفایل دفتر خود را ثبت کنید. پس از بررسی و تأیید آگهینو، امکانات اختصاصی دفتر فعال می‌شود.</p></header>
+<section class="panel" id="loginPanel"><h2>ورود به حساب کاربری</h2><p class="muted">با همان حسابی وارد شوید که در آگهینو دارید.</p>
+<form id="loginForm"><div class="field"><label for="email">ایمیل</label><input id="email" type="email" required autocomplete="email" dir="ltr"></div><div class="field"><label for="password">رمز عبور</label><input id="password" type="password" required autocomplete="current-password" minlength="8" dir="ltr"></div><button class="btn gold" id="loginBtn">ورود</button><p class="msg" id="loginMsg" role="status"></p></form></section>
+<section class="panel hidden" id="appPanel"><div id="existingAgency" class="hidden"><h2>وضعیت درخواست دفتر شما</h2><p><span class="status" id="agencyStatus"></span></p><div class="detail" id="agencyDetails"></div><p class="muted">پس از تأیید مدیریت آگهینو، دسترسی‌های پنل دفتر فعال خواهد شد.</p></div>
+<div id="newAgency"><h2>ثبت درخواست دفتر املاک</h2><p class="muted">اطلاعات دفتر را دقیق وارد کنید. شماره تماس باید شماره همراه معتبر باشد.</p>
+<form id="agencyForm">
+<div class="field"><label for="officeName">نام دفتر املاک *</label><input id="officeName" maxlength="120" required placeholder="مثلاً املاک نمونه"></div>
+<div class="grid"><div class="field"><label for="agencyPhone">شماره همراه دفتر *</label><input id="agencyPhone" inputmode="numeric" maxlength="11" required placeholder="09123456789" dir="ltr"></div><div class="field"><label for="license">شماره جواز کسب (اختیاری)</label><input id="license" maxlength="80" placeholder="شماره جواز"></div></div>
+<div class="grid"><div class="field"><label for="province">استان *</label><input id="province" maxlength="80" required placeholder="مثلاً تهران"></div><div class="field"><label for="city">شهر *</label><input id="city" maxlength="80" required placeholder="مثلاً شهریار"></div></div>
+<div class="field"><label for="address">نشانی دفتر *</label><textarea id="address" maxlength="500" required minlength="5" placeholder="نشانی کامل دفتر"></textarea></div>
+<div class="field"><label for="description">معرفی کوتاه دفتر (اختیاری)</label><textarea id="description" maxlength="1000" placeholder="سابقه و خدمات دفتر..."></textarea></div>
+<button class="btn gold" id="submitBtn">ارسال درخواست برای بررسی</button><p class="msg" id="agencyMsg" role="status"></p>
+</form></div><button class="btn light" id="logoutBtn" style="margin-top:16px">خروج از حساب</button></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const supabaseClient=window.supabase.createClient('https://oeqvdsrqqktizfqifllq.supabase.co','sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm');
+const $=id=>document.getElementById(id);
+function say(id,text,ok=false){$(id).textContent=text;$(id).style.color=ok?'#16845b':'#b42318'}
+async function api(path,options={}){const {data:{session}}=await supabaseClient.auth.getSession();if(!session)throw new Error('ابتدا وارد حساب کاربری شوید.');const res=await fetch(path,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+session.access_token}});const data=await res.json().catch(()=>({}));if(!res.ok){const messages={agency_schema_not_ready:'زیرساخت پنل هنوز روی پایگاه داده فعال نشده است؛ پس از اجرای مرحله امن پایگاه داده دوباره تلاش کنید.',agency_fields_invalid:'لطفاً نام دفتر، شماره همراه، استان، شهر و نشانی معتبر را کامل کنید.',agency_already_exists:'برای این حساب قبلاً درخواست دفتر ثبت شده است.'};throw new Error(messages[data.error]||data.message||'ارتباط با سرور برقرار نشد.')}return data}
+function statusLabel(s){return ({pending:'در انتظار بررسی',approved:'تأیید شده',rejected:'رد شده',suspended:'تعلیق شده'})[s]||'نامشخص'}
+function showAgency(a){$('existingAgency').classList.remove('hidden');$('newAgency').classList.add('hidden');$('agencyStatus').textContent=statusLabel(a.status);$('agencyDetails').textContent='';[['نام دفتر',a.office_name],['شماره تماس',a.phone],['استان و شهر',[a.province,a.city].filter(Boolean).join('، ')],['نشانی',a.address],['شماره جواز',a.license_number||'ثبت نشده']].forEach(([k,v])=>{const p=document.createElement('p');const b=document.createElement('b');b.textContent=k+' : ';p.append(b,document.createTextNode(v||''));$('agencyDetails').append(p)})}
+async function loadAgency(){try{const d=await api('/api/me/agency');if(d.agency)showAgency(d.agency);else{$('existingAgency').classList.add('hidden');$('newAgency').classList.remove('hidden')}}catch(e){say('agencyMsg',e.message)}}
+async function refresh(){const {data:{session}}=await supabaseClient.auth.getSession();$('loginPanel').classList.toggle('hidden',!!session);$('appPanel').classList.toggle('hidden',!session);if(session)await loadAgency()}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;say('loginMsg','در حال ورود...');try{const {error}=await supabaseClient.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;say('loginMsg','ورود موفق بود.',true);await refresh()}catch(e){say('loginMsg',e.message||'ورود انجام نشد.')}finally{$('loginBtn').disabled=false}});
+$('agencyForm').addEventListener('submit',async e=>{e.preventDefault();$('submitBtn').disabled=true;$('submitBtn').textContent='در حال ارسال...';try{const d=await api('/api/agencies',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({office_name:$('officeName').value,phone:$('agencyPhone').value,license_number:$('license').value,province:$('province').value,city:$('city').value,address:$('address').value,description:$('description').value})});showAgency(d.agency);say('agencyMsg','درخواست دفتر با موفقیت ثبت شد و در انتظار بررسی است.',true)}catch(e){say('agencyMsg',e.message)}finally{$('submitBtn').disabled=false;$('submitBtn').textContent='ارسال درخواست برای بررسی'}});
+$('logoutBtn').onclick=async()=>{await supabaseClient.auth.signOut();location.reload()};
+refresh();
+</script></body></html>
