@@ -1,4 +1,4 @@
-const CACHE_NAME = "aghino-shell-v1";
+const CACHE_NAME = "aghino-shell-v2";
 const OFFLINE_URL = "/offline.html";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/aghino.svg", OFFLINE_URL];
 
