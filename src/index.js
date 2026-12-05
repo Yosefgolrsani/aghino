@@ -401,6 +401,30 @@ export default {
           return json({ ok: true, items: rows.results || [], limit, offset });
         }
 
+        if (url.pathname === "/api/admin/agencies" && request.method === "GET") {
+          const admin = await verifiedAdmin(request, env);
+          if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
+          const rows = await env.DB.prepare(
+            "SELECT a.id, a.office_name, a.license_number, a.phone, a.province, a.city, a.address, a.description, a.status, a.created_at, u.email AS owner_email FROM real_estate_agencies a LEFT JOIN users u ON u.id = a.owner_user_id WHERE a.status = 'pending' ORDER BY a.created_at ASC LIMIT 100"
+          ).all();
+          return json({ ok: true, items: rows.results || [] });
+        }
+
+        if (url.pathname === "/api/admin/agencies/review" && request.method === "POST") {
+          const admin = await verifiedAdmin(request, env);
+          if (admin.error) return json({ ok: false, error: admin.error }, admin.status);
+          const parsed = await readJson(request, 3000);
+          if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+          const id = cleanText(parsed.value.id, 80);
+          const status = cleanText(parsed.value.status, 20);
+          if (!id || !["approved", "rejected"].includes(status)) return json({ ok: false, error: "agency_review_invalid" }, 400);
+          const result = await env.DB.prepare(
+            "UPDATE real_estate_agencies SET status = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND status = 'pending'"
+          ).bind(status, id).run();
+          if (!result.meta || !result.meta.changes) return json({ ok: false, error: "agency_not_pending" }, 404);
+          return json({ ok: true, status });
+        }
+
         if (url.pathname === "/api/me/agency" && request.method === "GET") {
           const auth = await authenticatedProfile(request, env);
           if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
