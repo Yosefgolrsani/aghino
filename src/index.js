@@ -422,7 +422,7 @@ export default {
           const body = parsed.value;
           const officeName = cleanText(body.office_name, 120);
           const licenseNumber = cleanText(body.license_number, 80);
-          const phone = cleanText(body.phone, 20).replace(/[\\s-]/g, "");
+          const phone = cleanText(body.phone, 20).replace(/[\s-]/g, "");
           const province = cleanText(body.province, 80);
           const city = cleanText(body.city, 80);
           const address = cleanText(body.address, 500);
