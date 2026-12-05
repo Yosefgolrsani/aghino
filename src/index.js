@@ -458,7 +458,18 @@ export default {
             const existing = await env.DB.prepare(
               "SELECT id, office_name, status FROM real_estate_agencies WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT 1"
             ).bind(auth.profile.id).first();
-            if (existing) return json({ ok: false, error: "agency_already_exists", agency: existing }, 409);
+            if (existing) {
+              if (existing.status !== "rejected") {
+                return json({ ok: false, error: "agency_already_exists", agency: existing }, 409);
+              }
+              await env.DB.prepare(
+                "UPDATE real_estate_agencies SET office_name = ?, license_number = ?, phone = ?, province = ?, city = ?, address = ?, description = ?, status = 'pending', updated_at = strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id = ? AND owner_user_id = ? AND status = 'rejected'"
+              ).bind(officeName, licenseNumber || null, phone, province, city, address, description || null, existing.id, auth.profile.id).run();
+              const agency = await env.DB.prepare(
+                "SELECT id, office_name, license_number, phone, province, city, address, description, status, created_at, updated_at FROM real_estate_agencies WHERE id = ?"
+              ).bind(existing.id).first();
+              return json({ ok: true, agency, message: "agency_resubmitted_for_review" }, 200);
+            }
             const id = crypto.randomUUID();
             await env.DB.prepare(
               "INSERT INTO real_estate_agencies (id, owner_user_id, office_name, license_number, phone, province, city, address, description, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"

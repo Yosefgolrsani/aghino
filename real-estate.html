@@ -31,7 +31,28 @@ const $=id=>document.getElementById(id);
 function say(id,text,ok=false){$(id).textContent=text;$(id).style.color=ok?'#16845b':'#b42318'}
 async function api(path,options={}){const {data:{session}}=await supabaseClient.auth.getSession();if(!session)throw new Error('ابتدا وارد حساب کاربری شوید.');const res=await fetch(path,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+session.access_token}});const data=await res.json().catch(()=>({}));if(!res.ok){const messages={agency_schema_not_ready:'زیرساخت پنل هنوز روی پایگاه داده فعال نشده است؛ پس از اجرای مرحله امن پایگاه داده دوباره تلاش کنید.',agency_fields_invalid:'لطفاً نام دفتر، شماره همراه، استان، شهر و نشانی معتبر را کامل کنید.',agency_already_exists:'برای این حساب قبلاً درخواست دفتر ثبت شده است.'};throw new Error(messages[data.error]||data.message||'ارتباط با سرور برقرار نشد.')}return data}
 function statusLabel(s){return ({pending:'در انتظار بررسی',approved:'تأیید شده',rejected:'رد شده',suspended:'تعلیق شده'})[s]||'نامشخص'}
-function showAgency(a){$('existingAgency').classList.remove('hidden');$('newAgency').classList.add('hidden');$('agencyStatus').textContent=statusLabel(a.status);$('agencyDetails').textContent='';[['نام دفتر',a.office_name],['شماره تماس',a.phone],['استان و شهر',[a.province,a.city].filter(Boolean).join('، ')],['نشانی',a.address],['شماره جواز',a.license_number||'ثبت نشده']].forEach(([k,v])=>{const p=document.createElement('p');const b=document.createElement('b');b.textContent=k+' : ';p.append(b,document.createTextNode(v||''));$('agencyDetails').append(p)})}
+function showAgency(a){
+  $('existingAgency').classList.remove('hidden');
+  const rejected=a.status==='rejected';
+  $('newAgency').classList.toggle('hidden',!rejected);
+  $('agencyStatus').textContent=statusLabel(a.status);
+  $('agencyDetails').textContent='';
+  [['نام دفتر',a.office_name],['شماره تماس',a.phone],['استان و شهر',[a.province,a.city].filter(Boolean).join('، ')],['نشانی',a.address],['شماره جواز',a.license_number||'ثبت نشده']].forEach(([k,v])=>{const p=document.createElement('p');const b=document.createElement('b');b.textContent=k+' : ';p.append(b,document.createTextNode(v||''));$('agencyDetails').append(p)});
+  if(rejected){
+    $('officeName').value=a.office_name||'';
+    $('agencyPhone').value=a.phone||'';
+    $('license').value=a.license_number||'';
+    $('province').value=a.province||'';
+    $('city').value=a.city||'';
+    $('address').value=a.address||'';
+    $('description').value=a.description||'';
+    $('submitBtn').textContent='اصلاح اطلاعات و ارسال مجدد';
+    $('agencyMsg').textContent='درخواست قبلی رد شده است. اطلاعات را اصلاح کنید و دوباره برای بررسی بفرستید.';
+    $('agencyMsg').style.color='#875f16';
+  }else{
+    $('submitBtn').textContent='ارسال درخواست برای بررسی';
+  }
+}
 async function loadAgency(){try{const d=await api('/api/me/agency');if(d.agency)showAgency(d.agency);else{$('existingAgency').classList.add('hidden');$('newAgency').classList.remove('hidden')}}catch(e){say('agencyMsg',e.message)}}
 async function refresh(){const {data:{session}}=await supabaseClient.auth.getSession();$('loginPanel').classList.toggle('hidden',!!session);$('appPanel').classList.toggle('hidden',!session);if(session)await loadAgency()}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('loginBtn').disabled=true;say('loginMsg','در حال ورود...');try{const {error}=await supabaseClient.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;say('loginMsg','ورود موفق بود.',true);await refresh()}catch(e){say('loginMsg',e.message||'ورود انجام نشد.')}finally{$('loginBtn').disabled=false}});
