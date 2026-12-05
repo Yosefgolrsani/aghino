@@ -401,6 +401,56 @@ export default {
           return json({ ok: true, items: rows.results || [], limit, offset });
         }
 
+        if (url.pathname === "/api/me/agency" && request.method === "GET") {
+          const auth = await authenticatedProfile(request, env);
+          if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+          try {
+            const agency = await env.DB.prepare(
+              "SELECT id, office_name, license_number, phone, province, city, address, description, status, created_at, updated_at FROM real_estate_agencies WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT 1"
+            ).bind(auth.profile.id).first();
+            return json({ ok: true, agency: agency || null });
+          } catch (error) {
+            return json({ ok: false, error: "agency_schema_not_ready", message: "ساختار پنل دفاتر املاک هنوز روی پایگاه داده فعال نشده است." }, 503);
+          }
+        }
+
+        if (url.pathname === "/api/agencies" && request.method === "POST") {
+          const auth = await authenticatedProfile(request, env);
+          if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
+          const parsed = await readJson(request, 10000);
+          if (parsed.error) return json({ ok: false, error: parsed.error }, parsed.status);
+          const body = parsed.value;
+          const officeName = cleanText(body.office_name, 120);
+          const licenseNumber = cleanText(body.license_number, 80);
+          const phone = cleanText(body.phone, 20).replace(/[\\s-]/g, "");
+          const province = cleanText(body.province, 80);
+          const city = cleanText(body.city, 80);
+          const address = cleanText(body.address, 500);
+          const description = cleanText(body.description, 1000);
+          if (officeName.length < 3 || !/^09[0-9]{9}$/.test(phone) || !province || !city || address.length < 5) {
+            return json({ ok: false, error: "agency_fields_invalid" }, 400);
+          }
+          try {
+            const existing = await env.DB.prepare(
+              "SELECT id, office_name, status FROM real_estate_agencies WHERE owner_user_id = ? ORDER BY created_at DESC LIMIT 1"
+            ).bind(auth.profile.id).first();
+            if (existing) return json({ ok: false, error: "agency_already_exists", agency: existing }, 409);
+            const id = crypto.randomUUID();
+            await env.DB.prepare(
+              "INSERT INTO real_estate_agencies (id, owner_user_id, office_name, license_number, phone, province, city, address, description, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+            ).bind(id, auth.profile.id, officeName, licenseNumber || null, phone, province, city, address, description || null).run();
+            await env.DB.prepare(
+              "INSERT INTO real_estate_agency_members (agency_id, user_id, member_role, status) VALUES (?, ?, 'owner', 'active')"
+            ).bind(id, auth.profile.id).run();
+            const agency = await env.DB.prepare(
+              "SELECT id, office_name, license_number, phone, province, city, address, description, status, created_at, updated_at FROM real_estate_agencies WHERE id = ?"
+            ).bind(id).first();
+            return json({ ok: true, agency, message: "agency_submitted_for_review" }, 201);
+          } catch (error) {
+            return json({ ok: false, error: "agency_schema_not_ready", message: "ساختار پنل دفاتر املاک هنوز روی پایگاه داده فعال نشده است." }, 503);
+          }
+        }
+
         if (url.pathname === "/api/me" && request.method === "GET") {
           const auth = await authenticatedProfile(request, env);
           if (auth.error) return json({ ok: false, error: auth.error }, auth.status);
