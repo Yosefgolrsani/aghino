@@ -49,7 +49,12 @@ footer{background:#102b26}
  .hero h1{font-size:29px}
  #categories .categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
  .cat{border-radius:16px;padding:13px 4px;box-shadow:none}
- .trust,.quick-links{display:none}
+ .trust{display:none}
+ .quick-links{display:grid;grid-template-columns:1fr;gap:10px;margin:18px 0}
+ .quick-link:not([href="/housing-prices.html"]){display:none}
+ .quick-link[href="/housing-prices.html"]{border:1px solid #efd18a;background:#fffaf0;padding:14px 16px;border-radius:16px}
+ .quick-link[href="/housing-prices.html"] strong{font-size:14px;color:#173c35}
+ .quick-link[href="/housing-prices.html"] small{font-size:11px}
  #listings{scroll-margin-top:12px}
  #listings .section-head{margin-bottom:14px}
  #listings .filters{width:100%;overflow:auto;flex-wrap:nowrap;padding-bottom:4px}
