@@ -938,6 +938,8 @@ export default {
 
         if (url.pathname.startsWith('/api/reports') || url.pathname.startsWith('/api/admin/reports')) {
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, reporter_id TEXT NOT NULL REFERENCES users(id), listing_id TEXT REFERENCES listings(id), domain_listing_id TEXT REFERENCES domain_listings(id), reason TEXT NOT NULL, details TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS report_notes (id TEXT PRIMARY KEY, report_id TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE, admin_email TEXT, note TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS report_history (id TEXT PRIMARY KEY, report_id TEXT NOT NULL REFERENCES reports(id) ON DELETE CASCADE, admin_email TEXT, old_status TEXT, new_status TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
           if (url.pathname === '/api/reports' && request.method === 'POST') {
             const auth=await authenticatedProfile(request,env); if(auth.error)return json({ok:false,error:auth.error},auth.status);
             const parsed=await readJson(request,7000); if(parsed.error)return json({ok:false,error:parsed.error},parsed.status);
@@ -954,15 +956,33 @@ export default {
           if(url.pathname==='/api/admin/reports'&&request.method==='GET'){
             const admin=await verifiedAdmin(request,env);if(admin.error)return json({ok:false,error:admin.error},admin.status);
             const rows=await env.DB.prepare("SELECT r.id,r.listing_id,r.domain_listing_id,r.reason,r.details,r.status,r.created_at,u.email AS reporter_email,u.display_name AS reporter_name,l.title AS listing_title,d.domain_name FROM reports r JOIN users u ON u.id=r.reporter_id LEFT JOIN listings l ON l.id=r.listing_id LEFT JOIN domain_listings d ON d.id=r.domain_listing_id ORDER BY CASE WHEN r.status='pending' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 200").all();
-            return json({ok:true,items:rows.results||[]});
+            const items=[];
+            for(const report of (rows.results||[])){
+              const notes=await env.DB.prepare("SELECT id,admin_email,note,created_at FROM report_notes WHERE report_id=? ORDER BY created_at DESC LIMIT 50").bind(report.id).all();
+              const history=await env.DB.prepare("SELECT id,admin_email,old_status,new_status,created_at FROM report_history WHERE report_id=? ORDER BY created_at DESC LIMIT 50").bind(report.id).all();
+              items.push({...report,notes:notes.results||[],history:history.results||[]});
+            }
+            return json({ok:true,items});
+          }
+          if(url.pathname==='/api/admin/reports/note'&&request.method==='POST'){
+            const admin=await verifiedAdmin(request,env);if(admin.error)return json({ok:false,error:admin.error},admin.status);
+            const parsed=await readJson(request,3000);if(parsed.error)return json({ok:false,error:parsed.error},parsed.status);
+            const id=cleanText(parsed.value.id,80),note=cleanText(parsed.value.note,1500);
+            if(!id||note.length<2)return json({ok:false,error:'report_note_invalid'},400);
+            if(!await env.DB.prepare("SELECT id FROM reports WHERE id=?").bind(id).first())return json({ok:false,error:'report_not_found'},404);
+            await env.DB.prepare("INSERT INTO report_notes (id,report_id,admin_email,note) VALUES (?,?,?,?)").bind(crypto.randomUUID(),id,admin.user.email,note).run();
+            return json({ok:true,id});
           }
           if(url.pathname==='/api/admin/reports/status'&&request.method==='POST'){
             const admin=await verifiedAdmin(request,env);if(admin.error)return json({ok:false,error:admin.error},admin.status);
             const parsed=await readJson(request,2000);if(parsed.error)return json({ok:false,error:parsed.error},parsed.status);
             const id=cleanText(parsed.value.id,80),status=cleanText(parsed.value.status,20);
             if(!id||!['reviewing','resolved','rejected'].includes(status))return json({ok:false,error:'report_status_invalid'},400);
+            const current=await env.DB.prepare("SELECT status FROM reports WHERE id=?").bind(id).first();
+            if(!current)return json({ok:false,error:'report_not_found'},404);
             const result=await env.DB.prepare("UPDATE reports SET status=? WHERE id=?").bind(status,id).run();
             if(!result.meta||!result.meta.changes)return json({ok:false,error:'report_not_found'},404);
+            await env.DB.prepare("INSERT INTO report_history (id,report_id,admin_email,old_status,new_status) VALUES (?,?,?,?,?)").bind(crypto.randomUUID(),id,admin.user.email,current.status,status).run();
             return json({ok:true,id,status});
           }
         }
