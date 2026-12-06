@@ -55,7 +55,7 @@ footer{background:#102b26}
  .housing-price-entry-copy strong{font-size:14px}
  .housing-price-entry-copy small{font-size:10px}
  .quick-links{display:grid;grid-template-columns:1fr;gap:10px;margin:18px 0}
- .quick-link:not([href="/housing-prices.html"]){display:none}
+ .quick-link:not([href="/housing-prices.html"]):not([href="/report.html"]){display:none}.quick-link[href="/report.html"]{display:flex!important;border:1px solid #d9e8df;background:#f3faf5;padding:14px 16px;border-radius:16px}.quick-link[href="/report.html"] strong{font-size:14px;color:#173c35}.quick-link[href="/report.html"] small{font-size:11px}
  .quick-link[href="/housing-prices.html"]{border:1px solid #efd18a;background:#fffaf0;padding:14px 16px;border-radius:16px}
  .quick-link[href="/housing-prices.html"] strong{font-size:14px;color:#173c35}
  .quick-link[href="/housing-prices.html"] small{font-size:11px}
@@ -204,7 +204,7 @@ let selected='همه';
  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:10px;flex-wrap:wrap;margin-top:18px';
  if(item.contact_phone){const call=document.createElement('a');call.href='tel:'+item.contact_phone;call.className='btn btn-gold';call.textContent='☎ تماس با فروشنده';actions.append(call)}
  else {const note=document.createElement('p');note.textContent='شماره تماس عمومی نشده است؛ می‌توانی از طریق گفت‌وگوی آگهینو پیام بدهی.';note.style.color='#718096';actions.append(note)}
- const chat=document.createElement('button');chat.type='button';chat.className='btn btn-light';chat.textContent='💬 چت با فروشنده';chat.addEventListener('click',()=>startListingChat(item.id,item.title));actions.append(chat);box.append(actions);
+ const chat=document.createElement('button');chat.type='button';chat.className='btn btn-light';chat.textContent='💬 چت با فروشنده';chat.addEventListener('click',()=>startListingChat(item.id,item.title));actions.append(chat);const report=document.createElement('a');report.href='/report.html?listing_id='+encodeURIComponent(item.id);report.className='btn';report.style.cssText='background:#fff1f0;color:#b42318;border:1px solid #f3c7c3;text-decoration:none';report.textContent='⚑ گزارش این آگهی';actions.append(report);box.append(actions);
  const modal=document.getElementById('listingDetailModal');modal.style.display='flex';document.body.style.overflow='hidden'}
  let activeConversationId=null;
  async function startListingChat(id,title){
