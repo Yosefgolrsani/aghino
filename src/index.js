@@ -936,6 +936,37 @@ export default {
           }
         }
 
+        if (url.pathname.startsWith('/api/reports') || url.pathname.startsWith('/api/admin/reports')) {
+          await env.DB.prepare("CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, reporter_id TEXT NOT NULL REFERENCES users(id), listing_id TEXT REFERENCES listings(id), domain_listing_id TEXT REFERENCES domain_listings(id), reason TEXT NOT NULL, details TEXT, status TEXT NOT NULL DEFAULT 'pending', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+          if (url.pathname === '/api/reports' && request.method === 'POST') {
+            const auth=await authenticatedProfile(request,env); if(auth.error)return json({ok:false,error:auth.error},auth.status);
+            const parsed=await readJson(request,7000); if(parsed.error)return json({ok:false,error:parsed.error},parsed.status);
+            const listingId=cleanText(parsed.value.listing_id,80),domainId=cleanText(parsed.value.domain_listing_id,80);
+            const reason=cleanText(parsed.value.reason,80),details=cleanText(parsed.value.details,2000);
+            if(!['payment_scam','fake_listing','harassment','stolen_goods','impersonation','other'].includes(reason)||details.length<10)return json({ok:false,error:'report_fields_invalid'},400);
+            if(listingId&&!await env.DB.prepare("SELECT id FROM listings WHERE id=?").bind(listingId).first())return json({ok:false,error:'listing_not_found'},404);
+            if(domainId&&!await env.DB.prepare("SELECT id FROM domain_listings WHERE id=?").bind(domainId).first())return json({ok:false,error:'listing_not_found'},404);
+            if(!listingId&&!domainId&&!cleanText(parsed.value.subject,120))return json({ok:false,error:'report_target_required'},400);
+            const id=crypto.randomUUID();
+            await env.DB.prepare("INSERT INTO reports (id,reporter_id,listing_id,domain_listing_id,reason,details) VALUES (?,?,?,?,?,?)").bind(id,auth.profile.id,listingId||null,domainId||null,reason,details).run();
+            return json({ok:true,id,status:'pending'},201);
+          }
+          if(url.pathname==='/api/admin/reports'&&request.method==='GET'){
+            const admin=await verifiedAdmin(request,env);if(admin.error)return json({ok:false,error:admin.error},admin.status);
+            const rows=await env.DB.prepare("SELECT r.id,r.listing_id,r.domain_listing_id,r.reason,r.details,r.status,r.created_at,u.email AS reporter_email,u.display_name AS reporter_name,l.title AS listing_title,d.domain_name FROM reports r JOIN users u ON u.id=r.reporter_id LEFT JOIN listings l ON l.id=r.listing_id LEFT JOIN domain_listings d ON d.id=r.domain_listing_id ORDER BY CASE WHEN r.status='pending' THEN 0 ELSE 1 END,r.created_at DESC LIMIT 200").all();
+            return json({ok:true,items:rows.results||[]});
+          }
+          if(url.pathname==='/api/admin/reports/status'&&request.method==='POST'){
+            const admin=await verifiedAdmin(request,env);if(admin.error)return json({ok:false,error:admin.error},admin.status);
+            const parsed=await readJson(request,2000);if(parsed.error)return json({ok:false,error:parsed.error},parsed.status);
+            const id=cleanText(parsed.value.id,80),status=cleanText(parsed.value.status,20);
+            if(!id||!['reviewing','resolved','rejected'].includes(status))return json({ok:false,error:'report_status_invalid'},400);
+            const result=await env.DB.prepare("UPDATE reports SET status=? WHERE id=?").bind(status,id).run();
+            if(!result.meta||!result.meta.changes)return json({ok:false,error:'report_not_found'},404);
+            return json({ok:true,id,status});
+          }
+        }
+
         if (url.pathname.startsWith('/api/support') || url.pathname.startsWith('/api/me/support') || url.pathname.startsWith('/api/admin/support')) {
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_tickets (id TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id), subject TEXT NOT NULL, category TEXT NOT NULL, message TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'open', created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
           await env.DB.prepare("CREATE TABLE IF NOT EXISTS support_messages (id TEXT PRIMARY KEY, ticket_id TEXT NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE, sender_type TEXT NOT NULL CHECK(sender_type IN ('user','admin')), sender_email TEXT, message TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
