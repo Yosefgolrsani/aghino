@@ -103,6 +103,13 @@ footer{background:#102b26}
 .province-option:first-child .pin{color:#e24d56}
 
 @media(max-width:700px){.mobile-bottom-nav{display:grid}}
+
+/* PWA install card */
+.install-card{display:flex;align-items:center;gap:14px;margin:0 0 22px;padding:16px 18px;border:1px solid #e6d4a9;border-radius:18px;background:linear-gradient(110deg,#fff8e8,#fff);box-shadow:0 5px 18px #233b300b}
+.install-card-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:14px;background:#f4e2b8;font-size:26px}
+.install-card-copy{flex:1;min-width:0}.install-card-copy strong{display:block;color:#173c35;font-size:15px}.install-card-copy p{margin:4px 0 0;color:#66756d;font-size:12px;line-height:1.8}
+.install-card button{white-space:nowrap;background:#173c35;color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700}
+@media(max-width:560px){.install-card{align-items:flex-start;flex-wrap:wrap;padding:14px}.install-card-copy{flex:1 1 calc(100% - 65px)}.install-card button{width:100%}}
 </style>
 </head>
 <body>
@@ -115,6 +122,12 @@ footer{background:#102b26}
  </div>
 </header>
 <main class="wrap">
+ <section class="install-card" id="installCard" aria-label="نصب اپلیکیشن آگهینو">
+  <div class="install-card-icon">📲</div>
+  <div class="install-card-copy"><strong>آگهینو را مثل یک اپلیکیشن نصب کن</strong><p id="installHelp">بدون پرداخت هزینه، آگهینو را به صفحه اصلی گوشی اضافه کن و سریع‌تر وارد شو.</p></div>
+  <button type="button" id="installAppBtn">نصب آگهینو</button>
+ </section>
+
  <section id="categories"><div class="section-head"><div><h2>دسته‌بندی‌های آگهینو</h2><p>از هر چیزی که نیاز داری شروع کن</p></div></div>
   <div class="categories">
    <button class="cat" onclick="choose('املاک',true)"><span class="emoji">🏠</span><b>املاک</b></button><button class="cat" onclick="choose('خودرو',true)"><span class="emoji">🚗</span><b>خودرو</b></button><button class="cat" onclick="choose('موبایل',true)"><span class="emoji">📱</span><b>موبایل و دیجیتال</b></button><button class="cat" onclick="choose('خانه',true)"><span class="emoji">🛋️</span><b>خانه و زندگی</b></button><button class="cat" onclick="choose('استخدام',true)"><span class="emoji">💼</span><b>استخدام</b></button><button class="cat" onclick="choose('خدمات',true)"><span class="emoji">🛠️</span><b>خدمات</b></button><button class="cat" onclick="choose('صنعت',true)"><span class="emoji">🏭</span><b>صنعت</b></button><button class="cat" onclick="choose('ورزش',true)"><span class="emoji">⚽</span><b>ورزش و سرگرمی</b></button>
@@ -239,5 +252,26 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+
+<script>
+(()=>{
+ let deferredInstallPrompt=null;
+ const btn=document.getElementById('installAppBtn');
+ const help=document.getElementById('installHelp');
+ if(!btn||!help)return;
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;
+ if(standalone){btn.textContent='نصب شده است';btn.disabled=true;btn.style.opacity='.7';help.textContent='آگهینو روی این گوشی نصب شده است.';return;}
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredInstallPrompt=event;btn.textContent='نصب آگهینو';help.textContent='با زدن دکمه، آگهینو به‌صورت اپلیکیشن روی گوشی نصب می‌شود.';});
+ window.addEventListener('appinstalled',()=>{deferredInstallPrompt=null;btn.textContent='نصب شد';btn.disabled=true;help.textContent='آگهینو با موفقیت روی گوشی نصب شد.';});
+ btn.addEventListener('click',async()=>{
+  if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(choice&&choice.outcome==='accepted'){btn.textContent='در حال نصب...';help.textContent='درخواست نصب پذیرفته شد.';}return;}
+  const ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/i.test(ua)){help.textContent='در Safari دکمه اشتراک‌گذاری را بزن، سپس «Add to Home Screen» یا «افزودن به صفحه اصلی» را انتخاب کن.';}
+  else if(/Android/i.test(ua)){help.textContent='در Chrome، منوی سه‌نقطه را باز کن و «Install app» یا «افزودن به صفحه اصلی» را انتخاب کن.';}
+  else{help.textContent='از منوی مرورگر گزینه Install app یا افزودن به صفحه اصلی را انتخاب کن.';}
+ });
+})();
+</script>
+
 <!-- Aghino deployment refresh: 2026-11-28 -->
 </body></html>
