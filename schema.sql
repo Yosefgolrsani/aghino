@@ -143,3 +143,24 @@ CREATE TABLE IF NOT EXISTS market_tv_videos (
   updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
 );
 CREATE INDEX IF NOT EXISTS idx_market_tv_status_created ON market_tv_videos(status, created_at);
+
+
+-- Lawyer directory. Public search exposes approved profiles only.
+CREATE TABLE IF NOT EXISTS lawyer_profiles (
+  id TEXT PRIMARY KEY,
+  owner_user_id TEXT NOT NULL REFERENCES users(id),
+  full_name TEXT NOT NULL,
+  office_name TEXT,
+  license_number TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  province TEXT,
+  city TEXT,
+  address TEXT,
+  specialties TEXT NOT NULL,
+  description TEXT,
+  status TEXT NOT NULL DEFAULT 'pending',
+  license_verified INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),
+  updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_lawyer_profiles_public ON lawyer_profiles(status, city, full_name);

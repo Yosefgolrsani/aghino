@@ -110,6 +110,7 @@ footer{background:#102b26}
 .install-card-copy{flex:1;min-width:0}.install-card-copy strong{display:block;color:#173c35;font-size:15px}.install-card-copy p{margin:4px 0 0;color:#66756d;font-size:12px;line-height:1.8}
 .install-card button{white-space:nowrap;background:#173c35;color:#fff;border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700}
 @media(max-width:560px){.install-card{align-items:flex-start;flex-wrap:wrap;padding:14px}.install-card-copy{flex:1 1 calc(100% - 65px)}.install-card button{width:100%}}
+.lawyer-entry{margin:18px 0 24px}.lawyer-entry a{display:flex;align-items:center;gap:14px;padding:17px 18px;border:1px solid #cfe0d5;border-radius:18px;background:linear-gradient(110deg,#f1f8f3,#fff);color:#173c35;text-decoration:none;box-shadow:0 5px 18px #233b300b}.lawyer-entry-icon{display:grid;place-items:center;flex:0 0 48px;height:48px;border-radius:15px;background:#dcece1;font-size:26px}.lawyer-entry-copy{display:flex;flex-direction:column;gap:4px;min-width:0}.lawyer-entry-copy strong{font-size:15px;font-weight:800}.lawyer-entry-copy small{font-size:11px;line-height:1.8;color:#66756d}.lawyer-entry-arrow{margin-right:auto;font-size:23px;color:#a87921}.lawyer-entry a:hover{border-color:#d9a441;transform:translateY(-2px)}
 </style>
 </head>
 <body>
@@ -133,6 +134,14 @@ footer{background:#102b26}
    <button class="cat" onclick="choose('املاک',true)"><span class="emoji">🏠</span><b>املاک</b></button><button class="cat" onclick="choose('خودرو',true)"><span class="emoji">🚗</span><b>خودرو</b></button><button class="cat" onclick="choose('موبایل',true)"><span class="emoji">📱</span><b>موبایل و دیجیتال</b></button><button class="cat" onclick="choose('خانه',true)"><span class="emoji">🛋️</span><b>خانه و زندگی</b></button><button class="cat" onclick="choose('استخدام',true)"><span class="emoji">💼</span><b>استخدام</b></button><button class="cat" onclick="choose('خدمات',true)"><span class="emoji">🛠️</span><b>خدمات</b></button><button class="cat" onclick="choose('صنعت',true)"><span class="emoji">🏭</span><b>صنعت</b></button><button class="cat" onclick="choose('ورزش',true)"><span class="emoji">⚽</span><b>ورزش و سرگرمی</b></button>
   </div>
  </section>
+
+<section class="lawyer-entry" aria-label="جستجوی وکیل">
+ <a href="/lawyers.html">
+  <span class="lawyer-entry-icon">⚖️</span>
+  <span class="lawyer-entry-copy"><strong>جستجوی وکیل موردنظر</strong><small>پیدا کردن وکیل بر اساس تخصص، شهر و نام دفتر وکالت؛ مشاهده اطلاعات وکلای تأییدشده</small></span>
+  <span class="lawyer-entry-arrow">←</span>
+ </a>
+</section>
 
 <section class="housing-price-entry" aria-label="قیمت روز مسکن">
  <a href="/housing-prices.html">
@@ -159,7 +168,36 @@ footer{background:#102b26}
 </main>
 <div id="listingDetailModal" class="detail-modal" role="dialog" aria-modal="true" onclick="if(event.target===this)closeListingDetail()"><section class="detail-panel"><button class="detail-close" onclick="closeListingDetail()">✕ بستن</button><div id="detailContent"></div></section></div>
 <div id="chatModal" style="display:none;position:fixed;inset:0;background:#071827bb;z-index:1500;align-items:center;justify-content:center;padding:15px" onclick="if(event.target===this)closeChat()"><section style="background:white;color:#1c2935;padding:18px;border-radius:16px;width:min(100%,520px);max-height:90vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="chatTitle">گفت‌وگو با فروشنده</h3><button type="button" class="btn" onclick="closeChat()">✕</button></div><div id="chatMessages" style="height:260px;overflow:auto;background:#f4f6f8;padding:10px;border-radius:10px"></div><form onsubmit="sendChatMessage(event)"><textarea id="chatInput" required maxlength="2000" style="width:100%;margin-top:10px" placeholder="پیام خود را بنویس..."></textarea><button class="btn btn-gold" type="submit">ارسال پیام</button></form></section></div><div id="listingModal" style="display:none;position:fixed;inset:0;background:#071827bb;z-index:1100;align-items:center;justify-content:center;padding:18px"><section style="background:#fff;color:#1c2935;width:min(100%,480px);border-radius:20px;padding:22px;max-height:92vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:20px">ثبت آگهی جدید</h2><button class="btn" style="background:#eef2f5" onclick="closeListingForm()">✕</button></div><p style="font-size:12px;color:#718096;line-height:1.9">آگهی پس از ثبت، برای بررسی مدیران ارسال می‌شود و بلافاصله منتشر نخواهد شد.</p><form id="listingForm" onsubmit="submitListing(event)"><label>دسته‌بندی</label><select id="listingCategory" required style="width:100%;padding:11px;border:1px solid #dce2e8;border-radius:10px;margin:5px 0 12px"><option value="">انتخاب دسته‌بندی</option><option>املاک</option><option>خودرو</option><option>موبایل</option><option>خانه</option><option>استخدام</option><option>خدمات</option><option>صنعت</option><option>ورزش</option><option>سایر</option></select><label>عنوان آگهی</label><input id="listingTitle" required minlength="4" maxlength="100" placeholder="عنوان کوتاه و روشن" style="width:100%;padding:11px;border:1px solid #dce2e8;border-radius:10px;margin:5px 0 12px"><label>توضیحات</label><textarea id="listingDescription" required minlength="10" maxlength="3000" rows="4" placeholder="جزئیات آگهی را بنویس..." style="width:100%;padding:11px;border:1px solid #dce2e8;border-radius:10px;margin:5px 0 12px;font:inherit"></textarea><label>نوع قیمت</label><select id="listingPriceType" onchange="toggleListingPrice()" style="width:100%;padding:11px;border:1px solid #dce2e8;border-radius:10px;margin:5px 0 12px"><option value="fixed">قیمت مشخص</option><option value="negotiable">توافقی</option><option value="free">رایگان</option><option value="contact">تماس بگیرید</option></select><div id="listingPriceWrap"><label>قیمت به تومان</label><input id="listingPrice" type="number" min="0" step="1" placeholder="مثلاً ۵۰۰۰۰۰۰" style="width:100%;padding:11px;border:1px solid #dce2e8;border-radius:10px;margin:5px 0 12px"></div><label>شماره تماس (اختیاری)</label><input id="listingPhone" type="tel" inputmode="numeric" maxlength="11" autocomplete="tel" placeholder="09123456789" style="width:100%;padding:11px;border:1px solid #dce2e8;border-radius:10px;margin:5px 0;direction:ltr;text-align:left"><small style="display:block;color:#718096;margin:0 0 8px">شماره تماس فقط در صورت اجازه شما برای بازدیدکنندگان نمایش داده می‌شود.</small><label style="display:flex;align-items:center;gap:8px;margin:5px 0 14px"><input id="listingPhonePublic" type="checkbox"> اجازه نمایش عمومی شماره تماس را می‌دهم.</label><label>استان</label><input id="listingProvince" maxlength="80" placeholder="مثلاً تهران" style="width:100%;padding:11px;border:1px solid #dce2e8;border-radius:10px;margin:5px 0 12px"><label>شهر</label><input id="listingCity" maxlength="80" placeholder="مثلاً شهریار" style="width:100%;padding:11px;border:1px solid #dce2e8;border-radius:10px;margin:5px 0 12px"><button id="listingSubmit" class="btn btn-gold" type="submit" style="width:100%;margin-top:8px">ارسال آگهی برای بررسی</button><p id="listingMessage" role="status" style="font-size:12px;line-height:1.9"></p></form></section></div><div id="authModal" style="display:none;position:fixed;inset:0;background:#071827bb;z-index:1000;align-items:center;justify-content:center;padding:18px"><section style="background:#fff;color:#1c2935;width:min(100%,420px);border-radius:20px;padding:24px;box-shadow:0 20px 60px #0004;max-height:90vh;overflow:auto"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;font-size:21px">حساب کاربری آگهینو</h2><button class="btn" style="background:#eef2f5" onclick="closeAuth()">✕</button></div><div id="authLoggedIn" style="display:none"><p id="authUserEmail" style="direction:ltr;text-align:center;color:#16845b"></p><p id="authDbStatus" style="font-size:12px;text-align:center;color:#718096"></p><button class="btn" style="width:100%;background:#eef2f5;margin-bottom:8px" onclick="loadMyListings()">آگهی‌های من</button>
-<button class="btn" style="width:100%;background:#eef2f5;margin-bottom:8px" onclick="location.href='/real-estate.html'">🏢 پنل دفاتر املاک</button><div id="myListingsBox" style="font-size:13px;line-height:2"></div><button class="btn btn-gold" style="width:100%;margin-top:10px" onclick="aghinoLogout()">خروج از حساب</button></div><div id="authForm"><p style="color:#718096;font-size:13px;line-height:1.9">با ایمیل و رمز عبور ثبت‌نام کن یا وارد حساب خودت شو. تأیید ایمیل الزامی است.</p><div style="display:flex;gap:8px;margin:14px 0"><button id="loginTab" class="btn btn-gold" style="flex:1" onclick="setAuthMode('login')">ورود</button><button id="signupTab" class="btn" style="flex:1;background:#eef2f5" onclick="setAuthMode('signup')">ثبت‌نام</button></div><label for="authEmail" style="display:block;font-size:13px;margin:10px 0 5px">ایمیل</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" style="width:100%;padding:12px;border:1px solid #dce2e8;border-radius:10px;direction:ltr;text-align:left"><label for="authPassword" style="display:block;font-size:13px;margin:12px 0 5px">رمز عبور</label><input id="authPassword" type="password" autocomplete="current-password" placeholder="حداقل ۸ کاراکتر" style="width:100%;padding:12px;border:1px solid #dce2e8;border-radius:10px;direction:ltr;text-align:left"><button id="authSubmit" class="btn btn-gold" style="width:100%;margin-top:16px" onclick="aghinoAuthSubmit()">ورود</button><p id="authMessage" role="status" style="font-size:12px;line-height:1.9;margin:12px 0 0"></p></div></section></div>
+<button class="btn" style="width:100%;background:#eef2f5;margin-bottom:8px" onclick="location.href='/real-estate.html'">🏢 پنل دفاتر املاک</button><div id="myListingsBox" style="font-size:13px;line-height:2"></div><button class="btn btn-gold" style="width:100%;margin-top:10px" onclick="aghinoLogout()">خروج از حساب</button></div><div id="authForm">
+<p style="color:#718096;font-size:13px;line-height:1.9">برای ورود سریع، شماره موبایل خود را وارد کن تا کد یک‌بارمصرف پیامک شود. ورود با ایمیل هم همچنان فعال است.</p>
+<div style="display:flex;gap:8px;margin:14px 0">
+<button id="phoneAuthTab" class="btn btn-gold" style="flex:1" type="button" onclick="switchAuthMethod('phone')">ورود با پیامک</button>
+<button id="emailAuthTab" class="btn" style="flex:1;background:#eef2f5" type="button" onclick="switchAuthMethod('email')">ورود با ایمیل</button>
+</div>
+<div id="phoneAuthPanel">
+<label for="authPhone" style="display:block;font-size:13px;margin:10px 0 5px">شماره موبایل</label>
+<input id="authPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09123456789" style="width:100%;padding:12px;border:1px solid #dce2e8;border-radius:10px;direction:ltr;text-align:left">
+<button id="sendOtpButton" class="btn btn-gold" type="button" style="width:100%;margin-top:12px" onclick="aghinoSendOtp()">ارسال کد پیامکی</button>
+<div id="otpVerifyPanel" style="display:none;margin-top:12px">
+<label for="authOtp" style="display:block;font-size:13px;margin:10px 0 5px">کد شش‌رقمی پیامک‌شده</label>
+<input id="authOtp" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------" style="width:100%;padding:12px;border:1px solid #dce2e8;border-radius:10px;direction:ltr;text-align:center;letter-spacing:8px">
+<button id="verifyOtpButton" class="btn btn-gold" type="button" style="width:100%;margin-top:12px" onclick="aghinoVerifyOtp()">تأیید کد و ورود</button>
+<button type="button" class="btn" style="width:100%;margin-top:8px;background:#eef2f5" onclick="aghinoResendOtp()">ارسال دوباره کد</button>
+</div>
+</div>
+<div id="emailAuthPanel" style="display:none">
+<div style="display:flex;gap:8px;margin:14px 0">
+<button id="loginTab" class="btn btn-gold" style="flex:1" type="button" onclick="setAuthMode('login')">ورود</button>
+<button id="signupTab" class="btn" style="flex:1;background:#eef2f5" type="button" onclick="setAuthMode('signup')">ثبت‌نام</button>
+</div>
+<label for="authEmail" style="display:block;font-size:13px;margin:10px 0 5px">ایمیل</label>
+<input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" style="width:100%;padding:12px;border:1px solid #dce2e8;border-radius:10px;direction:ltr;text-align:left">
+<label for="authPassword" style="display:block;font-size:13px;margin:12px 0 5px">رمز عبور</label>
+<input id="authPassword" type="password" autocomplete="current-password" placeholder="حداقل ۸ کاراکتر" style="width:100%;padding:12px;border:1px solid #dce2e8;border-radius:10px;direction:ltr;text-align:left">
+<button id="authSubmit" class="btn btn-gold" type="button" style="width:100%;margin-top:16px" onclick="aghinoAuthSubmit()">ورود</button>
+</div>
+<p id="authMessage" role="status" style="font-size:12px;line-height:1.9;margin:12px 0 0"></p>
+</div></section></div>
 
 <div id="provinceModal" class="province-modal" role="dialog" aria-modal="true" aria-labelledby="provinceTitle" onclick="if(event.target===this)closeProvincePicker()">
  <section class="province-dialog">
@@ -183,12 +221,99 @@ const AGHINO_SUPABASE_URL='https://oeqvdsrqqktizfqifllq.supabase.co';
 const AGHINO_SUPABASE_KEY='sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm';
 const aghinoSupabase=window.supabase.createClient(AGHINO_SUPABASE_URL,AGHINO_SUPABASE_KEY);
 let authMode='login';
-function openAuth(){document.getElementById('authModal').style.display='flex';refreshAghinoAuth()}
+function openAuth(){document.getElementById('authModal').style.display='flex';switchAuthMethod('phone');refreshAghinoAuth()}
 function closeAuth(){document.getElementById('authModal').style.display='none'}
-function setAuthMode(mode){authMode=mode;document.getElementById('loginTab').style.background=mode==='login'?'var(--gold)':'#eef2f5';document.getElementById('signupTab').style.background=mode==='signup'?'var(--gold)':'#eef2f5';document.getElementById('authSubmit').textContent=mode==='login'?'ورود':'ایجاد حساب کاربری';document.getElementById('authPassword').autocomplete=mode==='login'?'current-password':'new-password';document.getElementById('authMessage').textContent=''}
+let aghinoOtpPhone='';
+function switchAuthMethod(method){
+ const phoneMode=method==='phone';
+ document.getElementById('phoneAuthPanel').style.display=phoneMode?'block':'none';
+ document.getElementById('emailAuthPanel').style.display=phoneMode?'none':'block';
+ document.getElementById('phoneAuthTab').style.background=phoneMode?'var(--gold)':'#eef2f5';
+ document.getElementById('emailAuthTab').style.background=phoneMode?'#eef2f5':'var(--gold)';
+ document.getElementById('authMessage').textContent='';
+}
+function normalizeAghinoPhone(value){
+ const n=String(value||'').replace(/[\s\-()]/g,'');
+ if(/^09\d{9}$/.test(n))return '+98'+n.slice(1);
+ if(/^\+989\d{9}$/.test(n))return n;
+ if(/^989\d{9}$/.test(n))return '+'+n;
+ return '';
+}
+async function aghinoSendOtp(){
+ const btn=document.getElementById('sendOtpButton');
+ const phone=normalizeAghinoPhone(document.getElementById('authPhone').value);
+ if(!phone){authMessage('شماره موبایل را به شکل 09123456789 وارد کن.');return}
+ aghinoOtpPhone=phone;btn.disabled=true;btn.textContent='در حال ارسال پیامک...';
+ try{
+  const {error}=await aghinoSupabase.auth.signInWithOtp({phone,options:{shouldCreateUser:true}});
+  if(error)throw error;
+  document.getElementById('otpVerifyPanel').style.display='block';
+  document.getElementById('authOtp').focus();
+  authMessage('کد ورود ارسال شد. پیامک را بررسی کن.',true);
+ }catch(e){authMessage(e.message||'ارسال کد انجام نشد.')}
+ finally{btn.disabled=false;btn.textContent='ارسال کد پیامکی'}
+}
+async function aghinoResendOtp(){
+ document.getElementById('otpVerifyPanel').style.display='none';
+ await aghinoSendOtp();
+}
+async function aghinoVerifyOtp(){
+ const btn=document.getElementById('verifyOtpButton');
+ const token=document.getElementById('authOtp').value.trim();
+ if(!aghinoOtpPhone){authMessage('ابتدا شماره موبایل را وارد و کد را درخواست کن.');return}
+ if(!/^\d{6}$/.test(token)){authMessage('کد تأیید باید دقیقاً ۶ رقم باشد.');return}
+ btn.disabled=true;btn.textContent='در حال بررسی کد...';
+ try{
+  const {error}=await aghinoSupabase.auth.verifyOtp({phone:aghinoOtpPhone,token,type:'sms'});
+  if(error)throw error;
+  authMessage('ورود با موفقیت انجام شد.',true);
+  await refreshAghinoAuth();
+ }catch(e){authMessage(e.message||'کد تأیید معتبر نیست.')}
+ finally{btn.disabled=false;btn.textContent='تأیید کد و ورود'}
+}
+function setAuthMode(mode){
+ authMode=mode;
+ document.getElementById('loginTab').style.background=mode==='login'?'var(--gold)':'#eef2f5';
+ document.getElementById('signupTab').style.background=mode==='signup'?'var(--gold)':'#eef2f5';
+ document.getElementById('authSubmit').textContent=mode==='login'?'ورود':'ایجاد حساب کاربری';
+ document.getElementById('authPassword').autocomplete=mode==='login'?'current-password':'new-password';
+ document.getElementById('authMessage').textContent='';
+}
 function authMessage(msg,ok=false){const el=document.getElementById('authMessage');el.textContent=msg;el.style.color=ok?'#16845b':'#b42318'}
-async function refreshAghinoAuth(){const {data:{session}}=await aghinoSupabase.auth.getSession();document.getElementById('authLoggedIn').style.display=session?'block':'none';document.getElementById('authForm').style.display=session?'none':'block';document.getElementById('authOpenBtn').textContent=session?'حساب کاربری':'ورود / ثبت‌نام';if(session)document.getElementById('authUserEmail').textContent=session.user.email||'';loadMySupport()}
-async function aghinoAuthSubmit(){const email=document.getElementById('authEmail').value.trim();const password=document.getElementById('authPassword').value;const btn=document.getElementById('authSubmit');if(!email||!password){authMessage('ایمیل و رمز عبور را وارد کن.');return}if(password.length<8){authMessage('رمز عبور باید حداقل ۸ کاراکتر باشد.');return}btn.disabled=true;btn.textContent='لطفاً صبر کن...';try{if(authMode==='signup'){const {data,error}=await aghinoSupabase.auth.signUp({email,password,options:{emailRedirectTo:'https://aghino24.ir/'}});if(error)throw error;if(data.session){authMessage('حساب ساخته شد و وارد شدی.',true);await refreshAghinoAuth()}else{authMessage('ثبت‌نام انجام شد. ایمیل خود را باز کن و روی لینک تأیید آگهینو بزن؛ سپس به سایت برگرد.',true)}}else{const {error}=await aghinoSupabase.auth.signInWithPassword({email,password});if(error)throw error;authMessage('با موفقیت وارد شدی.',true);await refreshAghinoAuth()}}catch(e){let m=e.message||'خطا در انجام عملیات';if(/already registered/i.test(m))m='این ایمیل قبلاً ثبت‌نام کرده است؛ از بخش ورود استفاده کن.';else if(/Invalid login credentials/i.test(m))m='ایمیل یا رمز عبور درست نیست.';else if(/Email not confirmed/i.test(m))m='ابتدا ایمیل خود را تأیید کن.';authMessage(m)}finally{btn.disabled=false;btn.textContent=authMode==='login'?'ورود':'ایجاد حساب کاربری'}}
+async function refreshAghinoAuth(){
+ const {data:{session}}=await aghinoSupabase.auth.getSession();
+ document.getElementById('authLoggedIn').style.display=session?'block':'none';
+ document.getElementById('authForm').style.display=session?'none':'block';
+ document.getElementById('authOpenBtn').textContent=session?'حساب کاربری':'ورود / ثبت‌نام';
+ if(session)document.getElementById('authUserEmail').textContent=session.user.email||session.user.phone||'کاربر آگهینو';
+ loadMySupport();
+}
+async function aghinoAuthSubmit(){
+ const email=document.getElementById('authEmail').value.trim();
+ const password=document.getElementById('authPassword').value;
+ const btn=document.getElementById('authSubmit');
+ if(!email||!password){authMessage('ایمیل و رمز عبور را وارد کن.');return}
+ if(password.length<8){authMessage('رمز عبور باید حداقل ۸ کاراکتر باشد.');return}
+ btn.disabled=true;btn.textContent='لطفاً صبر کن...';
+ try{
+  if(authMode==='signup'){
+   const {data,error}=await aghinoSupabase.auth.signUp({email,password,options:{emailRedirectTo:'https://aghino24.ir/'}});
+   if(error)throw error;
+   if(data.session){authMessage('حساب ساخته شد و وارد شدی.',true);await refreshAghinoAuth()}
+   else{authMessage('ثبت‌نام انجام شد. ایمیل خود را باز کن و روی لینک تأیید آگهینو بزن؛ سپس به سایت برگرد.',true)}
+  }else{
+   const {error}=await aghinoSupabase.auth.signInWithPassword({email,password});
+   if(error)throw error;
+   authMessage('با موفقیت وارد شدی.',true);await refreshAghinoAuth();
+  }
+ }catch(e){
+  let m=e.message||'خطا در انجام عملیات';
+  if(/already registered/i.test(m))m='این ایمیل قبلاً ثبت‌نام کرده است؛ از بخش ورود استفاده کن.';
+  else if(/Invalid login credentials/i.test(m))m='ایمیل یا رمز عبور درست نیست.';
+  else if(/Email not confirmed/i.test(m))m='ابتدا ایمیل خود را تأیید کن.';
+  authMessage(m);
+ }finally{btn.disabled=false;btn.textContent=authMode==='login'?'ورود':'ایجاد حساب کاربری'}
+}
 async function aghinoLogout(){const {error}=await aghinoSupabase.auth.signOut();if(error){authMessage(error.message);return}await refreshAghinoAuth();setAuthMode('login')}
 async function apiWithSession(path,options={}){const {data:{session}}=await aghinoSupabase.auth.getSession();if(!session)throw new Error('ابتدا وارد حساب کاربری شو.');const response=await fetch(path,{...options,headers:{...(options.headers||{}),Authorization:'Bearer '+session.access_token}});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error==='database_binding_missing'?'اتصال پایگاه داده هنوز روی سرور فعال نشده است.':data.error==='invalid_session'?'نشست ورود منقضی شده؛ دوباره وارد شو.':data.error==='required_fields_invalid'?'دسته‌بندی، عنوان و توضیحات را کامل کن.':data.error==='price_required'?'قیمت را وارد کن.':'خطا در ارتباط با سرور؛ کمی بعد دوباره تلاش کن.');return data}
 async function openListingForm(){const {data:{session}}=await aghinoSupabase.auth.getSession();if(!session){openAuth();authMessage('برای ثبت آگهی ابتدا وارد حساب کاربری شو.');return}document.getElementById('listingModal').style.display='flex';document.getElementById('listingMessage').textContent=''}

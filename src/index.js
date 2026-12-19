@@ -214,24 +214,33 @@ async function verifiedUser(request, env) {
   if (!response.ok) return { error: "invalid_session", status: 401 };
 
   const user = await response.json();
-  if (!user.id || !user.email || !(user.email_confirmed_at || user.confirmed_at)) {
-    return { error: "email_not_confirmed", status: 403 };
+  const emailConfirmed = Boolean(user.email && (user.email_confirmed_at || user.confirmed_at));
+  const phoneConfirmed = Boolean(user.phone && user.phone_confirmed_at);
+  if (!user.id || (!emailConfirmed && !phoneConfirmed)) {
+    return { error: "identity_not_confirmed", status: 403 };
   }
   return { user };
 }
 
 async function ensureProfile(db, authUser) {
-  const email = cleanText(authUser.email, 254).toLowerCase();
+  const email = cleanText(authUser.email, 254).toLowerCase() || null;
+  const phone = cleanText(authUser.phone, 20) || null;
   const metaName = authUser.user_metadata && (
     authUser.user_metadata.full_name || authUser.user_metadata.name
   );
-  const displayName = cleanText(metaName, 80) ||
-    email.split("@")[0].slice(0, 80) || "کاربر آگهینو";
+  const fallbackName = email ? email.split("@")[0] : (phone || "کاربر آگهینو");
+  const displayName = cleanText(metaName, 80) || fallbackName.slice(0, 80);
 
   await db.prepare(
-    `INSERT OR IGNORE INTO users (id, email, display_name)
-     VALUES (?, ?, ?)`
-  ).bind(authUser.id, email, displayName).run();
+    `INSERT OR IGNORE INTO users (id, email, phone, display_name)
+     VALUES (?, ?, ?, ?)`
+  ).bind(authUser.id, email, phone, displayName).run();
+
+  if (phone) {
+    await db.prepare(
+      "UPDATE users SET phone = ? WHERE id = ? AND (phone IS NULL OR phone = '')"
+    ).bind(phone, authUser.id).run();
+  }
 
   const profile = await db.prepare(
     "SELECT id, email, phone, display_name, avatar_url, role, status, created_at FROM users WHERE id = ?"
@@ -299,7 +308,13 @@ export default {
     // Keep other pages (news, admin, and legacy HTML routes) available at their own URLs.
     if (url.pathname === "/" && env.ASSETS) {
       const marketTvUrl = new URL("/market-tv.html", url);
-      return env.ASSETS.fetch(new Request(marketTvUrl.toString(), request));
+      const marketTvPage = await env.ASSETS.fetch(new Request(marketTvUrl.toString(), request));
+      // Keep the site reachable if the optional Market TV asset has not been published yet.
+      if (marketTvPage.status === 404) {
+        const homeUrl = new URL("/index.html", url);
+        return env.ASSETS.fetch(new Request(homeUrl.toString(), request));
+      }
+      return marketTvPage;
     }
 
     // Same-origin proxy for the public Nemuda real-estate API (avoids browser CORS failures).
@@ -360,6 +375,96 @@ export default {
       }
     }
 
+    // Supabase Auth Send SMS Hook -> Arianet. Verify Supabase's signed webhook before sending OTP.
+    if (url.pathname === "/api/auth/send-sms") {
+      if (request.method !== "POST") {
+        return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "POST" } });
+      }
+      try {
+        const hookSecret = env.SUPABASE_SEND_SMS_HOOK_SECRET || "";
+        const arianetToken = env.ARIANET_API_TOKEN || "";
+        if (!hookSecret.startsWith("v1,whsec_") || !arianetToken) {
+          return json({ ok: false, error: "sms_hook_not_configured" }, 503);
+        }
+        const rawBody = await request.text();
+        if (rawBody.length > 12000) return json({ ok: false, error: "request_too_large" }, 413);
+        const webhookId = request.headers.get("webhook-id") || "";
+        const webhookTimestamp = request.headers.get("webhook-timestamp") || "";
+        const webhookSignature = request.headers.get("webhook-signature") || "";
+        const timestampNumber = Number(webhookTimestamp);
+        if (!webhookId || !webhookSignature || !Number.isFinite(timestampNumber) ||
+            Math.abs(Date.now() / 1000 - timestampNumber) > 300) {
+          return json({ ok: false, error: "invalid_webhook" }, 401);
+        }
+
+        let secretBytes;
+        try {
+          secretBytes = Uint8Array.from(
+            atob(hookSecret.slice("v1,whsec_".length)),
+            (char) => char.charCodeAt(0)
+          );
+        } catch {
+          return json({ ok: false, error: "invalid_hook_secret" }, 500);
+        }
+        const signingKey = await crypto.subtle.importKey(
+          "raw", secretBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+        );
+        const signedContent = new TextEncoder().encode(
+          webhookId + "." + webhookTimestamp + "." + rawBody
+        );
+        const signatureBytes = new Uint8Array(
+          await crypto.subtle.sign("HMAC", signingKey, signedContent)
+        );
+        let binarySignature = "";
+        for (const byte of signatureBytes) binarySignature += String.fromCharCode(byte);
+        const expectedSignature = btoa(binarySignature);
+        const signatures = webhookSignature.split(" ").map((part) => part.split(","));
+        const validSignature = signatures.some(([version, value]) => {
+          if (version !== "v1" || !value || value.length !== expectedSignature.length) return false;
+          let mismatch = 0;
+          for (let i = 0; i < value.length; i++) mismatch |= value.charCodeAt(i) ^ expectedSignature.charCodeAt(i);
+          return mismatch === 0;
+        });
+        if (!validSignature) return json({ ok: false, error: "invalid_webhook_signature" }, 401);
+
+        let event;
+        try { event = JSON.parse(rawBody); }
+        catch { return json({ ok: false, error: "invalid_event" }, 400); }
+        const phone = String(event?.user?.phone || "");
+        const otp = String(event?.sms?.otp || "");
+        let receptor = phone;
+        if (/^\+989\d{9}$/.test(phone)) receptor = "0" + phone.slice(3);
+        else if (/^989\d{9}$/.test(phone)) receptor = "0" + phone.slice(2);
+        if (!/^09\d{9}$/.test(receptor) || !/^\d{4,10}$/.test(otp)) {
+          return json({ ok: false, error: "invalid_sms_event" }, 400);
+        }
+
+        const smsResponse = await fetch("https://api.ariaservice.net/sms/v1/verify/lookup", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + arianetToken,
+            "Content-Type": "application/json",
+            "Idempotency-Key": webhookId
+          },
+          body: JSON.stringify({
+            receptor,
+            template: env.ARIANET_SMS_TEMPLATE || "AGHINO_LOGIN_OTP",
+            tokens: { code: otp }
+          })
+        });
+        if (!smsResponse.ok) {
+          console.error("AGHINO_SMS", "provider_rejected", { status: smsResponse.status });
+          return json({ ok: false, error: "sms_provider_rejected" }, 502);
+        }
+        return json({ ok: true }, 200);
+      } catch (error) {
+        console.error("AGHINO_SMS", "hook_failed", {
+          name: error instanceof Error ? error.name : "UnknownError"
+        });
+        return json({ ok: false, error: "sms_hook_failed" }, 500);
+      }
+    }
+
     if (url.pathname.startsWith("/api/")) {
       if (!env.DB) {
         return json({ ok: false, error: "database_binding_missing" }, 503);
@@ -374,6 +479,59 @@ export default {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY, listing_id TEXT REFERENCES listings(id), domain_listing_id TEXT, buyer_id TEXT NOT NULL REFERENCES users(id), seller_id TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE, sender_id TEXT NOT NULL REFERENCES users(id), body TEXT NOT NULL, read_at TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS listing_contacts (listing_id TEXT PRIMARY KEY REFERENCES listings(id) ON DELETE CASCADE, phone_number TEXT NOT NULL, phone_public INTEGER NOT NULL DEFAULT 0)").run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS lawyer_profiles (id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL REFERENCES users(id), full_name TEXT NOT NULL, office_name TEXT, license_number TEXT NOT NULL, phone TEXT NOT NULL, province TEXT, city TEXT, address TEXT, specialties TEXT NOT NULL, description TEXT, status TEXT NOT NULL DEFAULT 'pending', license_verified INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+        await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_lawyer_profiles_public ON lawyer_profiles(status, city, full_name)").run();
+        if (url.pathname === "/api/lawyers" && request.method === "GET") {
+          const q = cleanText(url.searchParams.get("q"), 100);
+          const city = cleanText(url.searchParams.get("city"), 80);
+          const specialty = cleanText(url.searchParams.get("specialty"), 80);
+          const where = ["status = 'approved'"];
+          const binds = [];
+          if (q) { where.push("(full_name LIKE ? OR office_name LIKE ? OR specialties LIKE ?)"); const term = "%" + q + "%"; binds.push(term, term, term); }
+          if (city) { where.push("city LIKE ?"); binds.push("%" + city + "%"); }
+          if (specialty) { where.push("specialties LIKE ?"); binds.push("%" + specialty + "%"); }
+          binds.push(50);
+          const rows = await env.DB.prepare("SELECT id,full_name,office_name,phone,province,city,address,specialties,description,license_verified,created_at FROM lawyer_profiles WHERE " + where.join(" AND ") + " ORDER BY license_verified DESC, full_name COLLATE NOCASE LIMIT ?").bind(...binds).all();
+          return json({ok:true,items:rows.results||[]});
+        }
+        if (url.pathname === "/api/lawyers" && request.method === "POST") {
+          const auth = await authenticatedProfile(request, env);
+          if (auth.error) return json({ok:false,error:auth.error},auth.status);
+          const parsed = await readJson(request, 8000);
+          if (parsed.error) return json({ok:false,error:parsed.error},parsed.status);
+          const body = parsed.value;
+          const fullName = cleanText(body.full_name,100);
+          const officeName = cleanText(body.office_name,120);
+          const licenseNumber = cleanText(body.license_number,60);
+          const phone = cleanText(body.phone,20).replace(/[\\s-]/g,"");
+          const province = cleanText(body.province,80);
+          const city = cleanText(body.city,80);
+          const address = cleanText(body.address,300);
+          const specialties = cleanText(body.specialties,500);
+          const description = cleanText(body.description,1500);
+          if (fullName.length < 3 || licenseNumber.length < 3 || !/^09[0-9]{9}$/.test(phone) || city.length < 2 || specialties.length < 2) return json({ok:false,error:"lawyer_fields_invalid"},400);
+          const id = crypto.randomUUID();
+          await env.DB.prepare("INSERT INTO lawyer_profiles (id,owner_user_id,full_name,office_name,license_number,phone,province,city,address,specialties,description,status,license_verified) VALUES (?,?,?,?,?,?,?,?,?,?,?,'pending',0)").bind(id,auth.profile.id,fullName,officeName||null,licenseNumber,phone,province||null,city,address||null,specialties,description||null).run();
+          return json({ok:true,id,status:"pending",message:"اطلاعات برای بررسی مدیران ارسال شد."},201);
+        }
+        if (url.pathname === "/api/admin/lawyers" && request.method === "GET") {
+          const admin = await verifiedAdmin(request,env);
+          if (admin.error) return json({ok:false,error:admin.error},admin.status);
+          const rows = await env.DB.prepare("SELECT id,full_name,office_name,license_number,phone,province,city,address,specialties,description,created_at FROM lawyer_profiles WHERE status='pending' ORDER BY created_at ASC LIMIT 100").all();
+          return json({ok:true,items:rows.results||[]});
+        }
+        if (url.pathname === "/api/admin/lawyers/review" && request.method === "POST") {
+          const admin = await verifiedAdmin(request,env);
+          if (admin.error) return json({ok:false,error:admin.error},admin.status);
+          const parsed = await readJson(request,2000);
+          if (parsed.error) return json({ok:false,error:parsed.error},parsed.status);
+          const id = cleanText(parsed.value.id,80);
+          const status = cleanText(parsed.value.status,20);
+          if (!id || !["approved","rejected"].includes(status)) return json({ok:false,error:"lawyer_review_invalid"},400);
+          const result = await env.DB.prepare("UPDATE lawyer_profiles SET status=?,license_verified=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(status,status==="approved"?1:0,id).run();
+          if (!result.meta || !result.meta.changes) return json({ok:false,error:"lawyer_not_pending"},404);
+          return json({ok:true,status});
+        }
         if (url.pathname === "/api/conversations" && request.method === "POST") {
           const auth = await authenticatedProfile(request, env); if (auth.error) return json({ok:false,error:auth.error},auth.status);
           const parsed = await readJson(request); if (parsed.error) return json({ok:false,error:parsed.error},parsed.status);
