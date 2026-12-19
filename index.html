@@ -224,10 +224,10 @@ function switchAuthMethod(method){
  document.getElementById('authMessage').textContent='';
 }
 function normalizeAghinoPhone(value){
- const n=String(value||'').replace(/[\\s\\-()]/g,'');
- if(/^09\\d{9}$/.test(n))return '+98'+n.slice(1);
- if(/^\\+989\\d{9}$/.test(n))return n;
- if(/^989\\d{9}$/.test(n))return '+'+n;
+ const n=String(value||'').replace(/[\s\-()]/g,'');
+ if(/^09\d{9}$/.test(n))return '+98'+n.slice(1);
+ if(/^\+989\d{9}$/.test(n))return n;
+ if(/^989\d{9}$/.test(n))return '+'+n;
  return '';
 }
 async function aghinoSendOtp(){
@@ -252,7 +252,7 @@ async function aghinoVerifyOtp(){
  const btn=document.getElementById('verifyOtpButton');
  const token=document.getElementById('authOtp').value.trim();
  if(!aghinoOtpPhone){authMessage('ابتدا شماره موبایل را وارد و کد را درخواست کن.');return}
- if(!/^\\d{6}$/.test(token)){authMessage('کد تأیید باید دقیقاً ۶ رقم باشد.');return}
+ if(!/^\d{6}$/.test(token)){authMessage('کد تأیید باید دقیقاً ۶ رقم باشد.');return}
  btn.disabled=true;btn.textContent='در حال بررسی کد...';
  try{
   const {error}=await aghinoSupabase.auth.verifyOtp({phone:aghinoOtpPhone,token,type:'sms'});
