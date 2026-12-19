@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#173c35">
+<meta name="description" content="جستجوی وکیل در شهرهای ایران بر اساس نام، تخصص و دفتر وکالت در آگهینو.">
+<link rel="canonical" href="https://aghino24.ir/lawyers.html">
+<title>جستجوی وکیل | آگهینو</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box}body{margin:0;background:#f4f3ee;color:#202b28;font-family:Vazirmatn,Tahoma,sans-serif}button,input,select,textarea{font:inherit}.wrap{width:min(980px,calc(100% - 28px));margin:auto}header{background:linear-gradient(125deg,#102f2a,#28614f);color:#fff;padding:22px 0 34px}.brand{font-size:23px;font-weight:800}.brand span{color:#edbd5d}header a{color:#f5d58e;text-decoration:none;font-size:13px}.hero{padding:26px 0 12px}.hero h1{font-size:clamp(26px,5vw,38px);margin:8px 0}.hero p{line-height:2;color:#d9e7df;font-size:14px}.panel{background:#fff;border:1px solid #e5e6df;border-radius:20px;padding:20px;margin:18px 0;box-shadow:0 6px 20px #233b300b}.search{display:grid;grid-template-columns:1.5fr 1fr 1fr auto;gap:9px}.search input,.search select,.form input,.form textarea{width:100%;min-width:0;border:1px solid #e1e6e1;border-radius:11px;padding:12px;background:#fff}.btn{border:0;border-radius:12px;background:#edbd5d;color:#20382f;font-weight:800;padding:12px 18px;cursor:pointer}.results{display:grid;gap:12px}.lawyer{border:1px solid #e7ebe6;border-radius:15px;padding:16px}.lawyer h3{margin:0 0 7px;font-size:17px}.meta{font-size:12px;color:#718078;line-height:2}.verified{display:inline-block;background:#e8f6ed;color:#167047;border-radius:20px;padding:3px 9px;font-size:11px;margin-right:5px}.empty,.message{padding:18px;text-align:center;color:#718078;line-height:2}.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form label{font-size:12px;color:#53645b}.form label.full{grid-column:1/-1}.form textarea{min-height:90px;resize:vertical}.hint{font-size:12px;color:#758078;line-height:2}.status{font-size:13px;margin-top:12px}@media(max-width:680px){.search{grid-template-columns:1fr}.form{grid-template-columns:1fr}.form label.full{grid-column:auto}.panel{padding:15px}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="brand">آگهی<span>نو</span> | خدمات حقوقی</div><div style="margin-top:8px"><a href="/">← بازگشت به آگهینو</a></div><section class="hero"><div style="color:#edbd5d;font-size:12px;font-weight:700">راهنمای انتخاب خدمات حقوقی</div><h1>جستجوی وکیل موردنظر</h1><p>وکیل یا دفتر وکالت را بر اساس نام، شهر و حوزه تخصصی پیدا کن. فقط پروفایل‌هایی که پس از بررسی مدیر آگهینو تأیید شده‌اند در نتایج عمومی نمایش داده می‌شوند.</p></section></div></header>
+<main class="wrap">
+<section class="panel"><h2 style="margin:0 0 14px;font-size:19px">جستجوی وکیل</h2><div class="search"><input id="q" placeholder="نام وکیل، دفتر یا تخصص"><input id="city" placeholder="شهر؛ مثلاً تهران"><select id="specialty"><option value="">همه تخصص‌ها</option><option>خانواده</option><option>ملکی</option><option>کیفری</option><option>حقوقی</option><option>چک و اسناد تجاری</option><option>قراردادها</option><option>کار و تأمین اجتماعی</option><option>ثبتی</option></select><button class="btn" id="searchBtn">جستجو</button></div><p class="hint">جستجو بدون ساخت حساب امکان‌پذیر است. اطلاعات تماس فقط برای پروفایل‌های تأییدشده نمایش داده می‌شود.</p></section>
+<section class="panel"><div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><h2 style="margin:0;font-size:18px">نتایج جستجو</h2><span id="count" class="hint"></span></div><div id="results" class="results"><div class="empty">در حال دریافت اطلاعات...</div></div></section>
+<section class="panel"><h2 style="margin:0 0 8px;font-size:19px">ثبت پروفایل وکیل یا دفتر وکالت</h2><p class="hint">ثبت اطلاعات نیازمند ورود به حساب آگهینو است. پس از ارسال، اطلاعات و شماره پروانه توسط مدیر بررسی می‌شود و تا پیش از تأیید در جستجوی عمومی نمایش داده نخواهد شد.</p><p class="hint"><a href="/" style="color:#a87921;font-weight:700">ورود به آگهینو</a>؛ سپس همین صفحه را دوباره باز کن.</p>
+<form id="lawyerForm" class="form">
+<label>نام و نام خانوادگی وکیل<input name="full_name" required minlength="3" maxlength="100"></label>
+<label>نام دفتر وکالت (اختیاری)<input name="office_name" maxlength="120"></label>
+<label>شماره پروانه وکالت<input name="license_number" required maxlength="60"></label>
+<label>شماره تماس<input name="phone" required inputmode="tel" placeholder="09123456789" pattern="09[0-9]{9}"></label>
+<label>استان<input name="province" maxlength="80"></label>
+<label>شهر<input name="city" required maxlength="80"></label>
+<label class="full">نشانی دفتر<input name="address" maxlength="300"></label>
+<label class="full">حوزه‌های تخصصی<input name="specialties" required placeholder="مثلاً خانواده، ملکی، قراردادها" maxlength="500"></label>
+<label class="full">معرفی کوتاه<textarea name="description" maxlength="1500"></textarea></label>
+<div class="full"><button class="btn" type="submit" id="submitBtn">ارسال برای بررسی</button><div id="formMessage" class="status"></div></div>
+</form></section>
+<p class="hint" style="text-align:center;margin:24px 0">آگهینو مرجع معرفی و جستجوی وکلاست و جایگزین مشاوره حقوقی یا بررسی مستقل صلاحیت حرفه‌ای نیست.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb=window.supabase.createClient('https://oeqvdsrqqktizfqifllq.supabase.co','sb_publishable_NbtqA30BrUj6Bxg3RbUnyw_PVvaG1Jm');
+const $=id=>document.getElementById(id);
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function searchLawyers(){
+ $('results').innerHTML='<div class="empty">در حال جستجو...</div>';
+ const p=new URLSearchParams();if($('q').value.trim())p.set('q',$('q').value.trim());if($('city').value.trim())p.set('city',$('city').value.trim());if($('specialty').value)p.set('specialty',$('specialty').value);
+ try{const res=await fetch('/api/lawyers?'+p.toString());const data=await res.json();if(!res.ok)throw new Error('دریافت اطلاعات ممکن نشد.');
+ const items=data.items||[];$('count').textContent=items.length+' نتیجه';
+ $('results').innerHTML=items.length?items.map(x=>'<article class="lawyer"><h3>'+esc(x.full_name)+(x.license_verified?'<span class="verified">پروانه بررسی‌شده</span>':'')+'</h3>'+(x.office_name?'<div class="meta">دفتر: '+esc(x.office_name)+'</div>':'')+'<div class="meta">تخصص: '+esc(x.specialties)+'<br>شهر: '+esc([x.province,x.city].filter(Boolean).join('، '))+(x.address?'<br>نشانی: '+esc(x.address):'')+'<br>تلفن: <a href="tel:'+esc(x.phone)+'">'+esc(x.phone)+'</a></div>'+(x.description?'<p class="meta">'+esc(x.description)+'</p>':'')+'</article>').join(''):'<div class="empty">در حال حاضر وکیل تأییدشده‌ای با این مشخصات ثبت نشده است. می‌توانی شهر یا تخصص دیگری را جستجو کنی.</div>';
+ }catch(e){$('results').innerHTML='<div class="empty">ارتباط با سرور برقرار نشد. کمی بعد دوباره تلاش کن.</div>';}
+}
+$('searchBtn').addEventListener('click',searchLawyers);$('q').addEventListener('keydown',e=>{if(e.key==='Enter')searchLawyers();});$('city').addEventListener('keydown',e=>{if(e.key==='Enter')searchLawyers();});
+$('lawyerForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('submitBtn'),msg=$('formMessage');btn.disabled=true;msg.textContent='در حال ارسال...';
+ try{const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('ابتدا از صفحه اصلی آگهینو وارد حساب خود شو و دوباره تلاش کن.');
+ const body=Object.fromEntries(new FormData(e.target).entries());const res=await fetch('/api/lawyers',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token},body:JSON.stringify(body)});const data=await res.json();if(!res.ok)throw new Error(data.error==='lawyer_fields_invalid'?'نام، شماره پروانه، شماره موبایل، شهر و تخصص را درست وارد کن.':data.error==='unauthorized'?'ابتدا وارد حساب آگهینو شو.':'ثبت اطلاعات انجام نشد؛ دوباره تلاش کن.');
+ msg.style.color='#167047';msg.textContent='اطلاعات ثبت شد و پس از بررسی مدیر نمایش داده می‌شود.';e.target.reset();
+ }catch(err){msg.style.color='#b42318';msg.textContent=err.message||'خطا در ثبت اطلاعات.';}finally{btn.disabled=false;}
+});
+searchLawyers();
+</script></body></html>
