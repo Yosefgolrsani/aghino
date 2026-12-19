@@ -479,6 +479,59 @@ export default {
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS conversations (id TEXT PRIMARY KEY, listing_id TEXT REFERENCES listings(id), domain_listing_id TEXT, buyer_id TEXT NOT NULL REFERENCES users(id), seller_id TEXT NOT NULL REFERENCES users(id), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, conversation_id TEXT NOT NULL REFERENCES conversations(id) ON DELETE CASCADE, sender_id TEXT NOT NULL REFERENCES users(id), body TEXT NOT NULL, read_at TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)").run();
         await env.DB.prepare("CREATE TABLE IF NOT EXISTS listing_contacts (listing_id TEXT PRIMARY KEY REFERENCES listings(id) ON DELETE CASCADE, phone_number TEXT NOT NULL, phone_public INTEGER NOT NULL DEFAULT 0)").run();
+        await env.DB.prepare("CREATE TABLE IF NOT EXISTS lawyer_profiles (id TEXT PRIMARY KEY, owner_user_id TEXT NOT NULL REFERENCES users(id), full_name TEXT NOT NULL, office_name TEXT, license_number TEXT NOT NULL, phone TEXT NOT NULL, province TEXT, city TEXT, address TEXT, specialties TEXT NOT NULL, description TEXT, status TEXT NOT NULL DEFAULT 'pending', license_verified INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')), updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')))").run();
+        await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_lawyer_profiles_public ON lawyer_profiles(status, city, full_name)").run();
+        if (url.pathname === "/api/lawyers" && request.method === "GET") {
+          const q = cleanText(url.searchParams.get("q"), 100);
+          const city = cleanText(url.searchParams.get("city"), 80);
+          const specialty = cleanText(url.searchParams.get("specialty"), 80);
+          const where = ["status = 'approved'"];
+          const binds = [];
+          if (q) { where.push("(full_name LIKE ? OR office_name LIKE ? OR specialties LIKE ?)"); const term = "%" + q + "%"; binds.push(term, term, term); }
+          if (city) { where.push("city LIKE ?"); binds.push("%" + city + "%"); }
+          if (specialty) { where.push("specialties LIKE ?"); binds.push("%" + specialty + "%"); }
+          binds.push(50);
+          const rows = await env.DB.prepare("SELECT id,full_name,office_name,phone,province,city,address,specialties,description,license_verified,created_at FROM lawyer_profiles WHERE " + where.join(" AND ") + " ORDER BY license_verified DESC, full_name COLLATE NOCASE LIMIT ?").bind(...binds).all();
+          return json({ok:true,items:rows.results||[]});
+        }
+        if (url.pathname === "/api/lawyers" && request.method === "POST") {
+          const auth = await authenticatedProfile(request, env);
+          if (auth.error) return json({ok:false,error:auth.error},auth.status);
+          const parsed = await readJson(request, 8000);
+          if (parsed.error) return json({ok:false,error:parsed.error},parsed.status);
+          const body = parsed.value;
+          const fullName = cleanText(body.full_name,100);
+          const officeName = cleanText(body.office_name,120);
+          const licenseNumber = cleanText(body.license_number,60);
+          const phone = cleanText(body.phone,20).replace(/[\\s-]/g,"");
+          const province = cleanText(body.province,80);
+          const city = cleanText(body.city,80);
+          const address = cleanText(body.address,300);
+          const specialties = cleanText(body.specialties,500);
+          const description = cleanText(body.description,1500);
+          if (fullName.length < 3 || licenseNumber.length < 3 || !/^09[0-9]{9}$/.test(phone) || city.length < 2 || specialties.length < 2) return json({ok:false,error:"lawyer_fields_invalid"},400);
+          const id = crypto.randomUUID();
+          await env.DB.prepare("INSERT INTO lawyer_profiles (id,owner_user_id,full_name,office_name,license_number,phone,province,city,address,specialties,description,status,license_verified) VALUES (?,?,?,?,?,?,?,?,?,?,?,'pending',0)").bind(id,auth.profile.id,fullName,officeName||null,licenseNumber,phone,province||null,city,address||null,specialties,description||null).run();
+          return json({ok:true,id,status:"pending",message:"اطلاعات برای بررسی مدیران ارسال شد."},201);
+        }
+        if (url.pathname === "/api/admin/lawyers" && request.method === "GET") {
+          const admin = await verifiedAdmin(request,env);
+          if (admin.error) return json({ok:false,error:admin.error},admin.status);
+          const rows = await env.DB.prepare("SELECT id,full_name,office_name,license_number,phone,province,city,address,specialties,description,created_at FROM lawyer_profiles WHERE status='pending' ORDER BY created_at ASC LIMIT 100").all();
+          return json({ok:true,items:rows.results||[]});
+        }
+        if (url.pathname === "/api/admin/lawyers/review" && request.method === "POST") {
+          const admin = await verifiedAdmin(request,env);
+          if (admin.error) return json({ok:false,error:admin.error},admin.status);
+          const parsed = await readJson(request,2000);
+          if (parsed.error) return json({ok:false,error:parsed.error},parsed.status);
+          const id = cleanText(parsed.value.id,80);
+          const status = cleanText(parsed.value.status,20);
+          if (!id || !["approved","rejected"].includes(status)) return json({ok:false,error:"lawyer_review_invalid"},400);
+          const result = await env.DB.prepare("UPDATE lawyer_profiles SET status=?,license_verified=?,updated_at=strftime('%Y-%m-%dT%H:%M:%fZ','now') WHERE id=? AND status='pending'").bind(status,status==="approved"?1:0,id).run();
+          if (!result.meta || !result.meta.changes) return json({ok:false,error:"lawyer_not_pending"},404);
+          return json({ok:true,status});
+        }
         if (url.pathname === "/api/conversations" && request.method === "POST") {
           const auth = await authenticatedProfile(request, env); if (auth.error) return json({ok:false,error:auth.error},auth.status);
           const parsed = await readJson(request); if (parsed.error) return json({ok:false,error:parsed.error},parsed.status);
