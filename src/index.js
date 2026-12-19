@@ -214,24 +214,33 @@ async function verifiedUser(request, env) {
   if (!response.ok) return { error: "invalid_session", status: 401 };
 
   const user = await response.json();
-  if (!user.id || !user.email || !(user.email_confirmed_at || user.confirmed_at)) {
-    return { error: "email_not_confirmed", status: 403 };
+  const emailConfirmed = Boolean(user.email && (user.email_confirmed_at || user.confirmed_at));
+  const phoneConfirmed = Boolean(user.phone && user.phone_confirmed_at);
+  if (!user.id || (!emailConfirmed && !phoneConfirmed)) {
+    return { error: "identity_not_confirmed", status: 403 };
   }
   return { user };
 }
 
 async function ensureProfile(db, authUser) {
-  const email = cleanText(authUser.email, 254).toLowerCase();
+  const email = cleanText(authUser.email, 254).toLowerCase() || null;
+  const phone = cleanText(authUser.phone, 20) || null;
   const metaName = authUser.user_metadata && (
     authUser.user_metadata.full_name || authUser.user_metadata.name
   );
-  const displayName = cleanText(metaName, 80) ||
-    email.split("@")[0].slice(0, 80) || "کاربر آگهینو";
+  const fallbackName = email ? email.split("@")[0] : (phone || "کاربر آگهینو");
+  const displayName = cleanText(metaName, 80) || fallbackName.slice(0, 80);
 
   await db.prepare(
-    `INSERT OR IGNORE INTO users (id, email, display_name)
-     VALUES (?, ?, ?)`
-  ).bind(authUser.id, email, displayName).run();
+    `INSERT OR IGNORE INTO users (id, email, phone, display_name)
+     VALUES (?, ?, ?, ?)`
+  ).bind(authUser.id, email, phone, displayName).run();
+
+  if (phone) {
+    await db.prepare(
+      "UPDATE users SET phone = ? WHERE id = ? AND (phone IS NULL OR phone = '')"
+    ).bind(phone, authUser.id).run();
+  }
 
   const profile = await db.prepare(
     "SELECT id, email, phone, display_name, avatar_url, role, status, created_at FROM users WHERE id = ?"
@@ -357,6 +366,96 @@ export default {
         return json({ ok: true, items, source: "NerkhAra", fetched_at: new Date().toISOString() });
       } catch (error) {
         return json({ ok: false, error: "market_source_connection_failed" }, 502);
+      }
+    }
+
+    // Supabase Auth Send SMS Hook -> Arianet. Verify Supabase's signed webhook before sending OTP.
+    if (url.pathname === "/api/auth/send-sms") {
+      if (request.method !== "POST") {
+        return new Response("Method Not Allowed", { status: 405, headers: { "Allow": "POST" } });
+      }
+      try {
+        const hookSecret = env.SUPABASE_SEND_SMS_HOOK_SECRET || "";
+        const arianetToken = env.ARIANET_API_TOKEN || "";
+        if (!hookSecret.startsWith("v1,whsec_") || !arianetToken) {
+          return json({ ok: false, error: "sms_hook_not_configured" }, 503);
+        }
+        const rawBody = await request.text();
+        if (rawBody.length > 12000) return json({ ok: false, error: "request_too_large" }, 413);
+        const webhookId = request.headers.get("webhook-id") || "";
+        const webhookTimestamp = request.headers.get("webhook-timestamp") || "";
+        const webhookSignature = request.headers.get("webhook-signature") || "";
+        const timestampNumber = Number(webhookTimestamp);
+        if (!webhookId || !webhookSignature || !Number.isFinite(timestampNumber) ||
+            Math.abs(Date.now() / 1000 - timestampNumber) > 300) {
+          return json({ ok: false, error: "invalid_webhook" }, 401);
+        }
+
+        let secretBytes;
+        try {
+          secretBytes = Uint8Array.from(
+            atob(hookSecret.slice("v1,whsec_".length)),
+            (char) => char.charCodeAt(0)
+          );
+        } catch {
+          return json({ ok: false, error: "invalid_hook_secret" }, 500);
+        }
+        const signingKey = await crypto.subtle.importKey(
+          "raw", secretBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+        );
+        const signedContent = new TextEncoder().encode(
+          webhookId + "." + webhookTimestamp + "." + rawBody
+        );
+        const signatureBytes = new Uint8Array(
+          await crypto.subtle.sign("HMAC", signingKey, signedContent)
+        );
+        let binarySignature = "";
+        for (const byte of signatureBytes) binarySignature += String.fromCharCode(byte);
+        const expectedSignature = btoa(binarySignature);
+        const signatures = webhookSignature.split(" ").map((part) => part.split(","));
+        const validSignature = signatures.some(([version, value]) => {
+          if (version !== "v1" || !value || value.length !== expectedSignature.length) return false;
+          let mismatch = 0;
+          for (let i = 0; i < value.length; i++) mismatch |= value.charCodeAt(i) ^ expectedSignature.charCodeAt(i);
+          return mismatch === 0;
+        });
+        if (!validSignature) return json({ ok: false, error: "invalid_webhook_signature" }, 401);
+
+        let event;
+        try { event = JSON.parse(rawBody); }
+        catch { return json({ ok: false, error: "invalid_event" }, 400); }
+        const phone = String(event?.user?.phone || "");
+        const otp = String(event?.sms?.otp || "");
+        let receptor = phone;
+        if (/^\\+989\\d{9}$/.test(phone)) receptor = "0" + phone.slice(3);
+        else if (/^989\\d{9}$/.test(phone)) receptor = "0" + phone.slice(2);
+        if (!/^09\\d{9}$/.test(receptor) || !/^\\d{4,10}$/.test(otp)) {
+          return json({ ok: false, error: "invalid_sms_event" }, 400);
+        }
+
+        const smsResponse = await fetch("https://api.ariaservice.net/sms/v1/verify/lookup", {
+          method: "POST",
+          headers: {
+            "Authorization": "Bearer " + arianetToken,
+            "Content-Type": "application/json",
+            "Idempotency-Key": webhookId
+          },
+          body: JSON.stringify({
+            receptor,
+            template: env.ARIANET_SMS_TEMPLATE || "AGHINO_LOGIN_OTP",
+            tokens: { code: otp }
+          })
+        });
+        if (!smsResponse.ok) {
+          console.error("AGHINO_SMS", "provider_rejected", { status: smsResponse.status });
+          return json({ ok: false, error: "sms_provider_rejected" }, 502);
+        }
+        return json({ ok: true }, 200);
+      } catch (error) {
+        console.error("AGHINO_SMS", "hook_failed", {
+          name: error instanceof Error ? error.name : "UnknownError"
+        });
+        return json({ ok: false, error: "sms_hook_failed" }, 500);
       }
     }
 
