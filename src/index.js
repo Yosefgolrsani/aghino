@@ -308,7 +308,13 @@ export default {
     // Keep other pages (news, admin, and legacy HTML routes) available at their own URLs.
     if (url.pathname === "/" && env.ASSETS) {
       const marketTvUrl = new URL("/market-tv.html", url);
-      return env.ASSETS.fetch(new Request(marketTvUrl.toString(), request));
+      const marketTvPage = await env.ASSETS.fetch(new Request(marketTvUrl.toString(), request));
+      // Keep the site reachable if the optional Market TV asset has not been published yet.
+      if (marketTvPage.status === 404) {
+        const homeUrl = new URL("/index.html", url);
+        return env.ASSETS.fetch(new Request(homeUrl.toString(), request));
+      }
+      return marketTvPage;
     }
 
     // Same-origin proxy for the public Nemuda real-estate API (avoids browser CORS failures).
